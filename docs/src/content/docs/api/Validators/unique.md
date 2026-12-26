@@ -7,7 +7,7 @@ title: "unique"
 
 > **unique**\<`S`, `T`\>(`fieldPath`, `options?`): `void`
 
-Defined in: projects/ngx-signal-schema/src/lib/validators/unique.ts:97
+Defined in: projects/ngx-signal-schema/src/lib/validators/unique.ts:101
 
 The `unique` validator checks if all items within an array are unique.
 If duplicates are found, it generates validation errors.
@@ -19,10 +19,13 @@ If duplicates are found, it generates validation errors.
 Provide `keys` to compare one or more string or number keys per array item.
 A row may repeat its own keys; rows that share any key are considered duplicates.
 Key normalization and filtering empty keys are the selector's responsibility.
+Keys are compared using `Map`'s SameValueZero semantics (`NaN` matches `NaN`,
+`-0` matches `0`, and numeric `0` differs from string `'0'`). `keys` and `equalFn`
+are mutually exclusive.
 
 ### Error reporting
-By default, errors are attached to each individual item that is part of a duplicate set.
-This can be configured using the `destination` option.
+Each item found to be duplicated receives at most one error. This can be configured
+using the `destination` option.
 
 ## Type Parameters
 

@@ -118,6 +118,104 @@ describe('unique validator', () => {
             };
         }
 
+        it.each([
+            {name: 'static items destination', source: 'static', staticDestination: 'items'},
+            {name: 'static container destination', source: 'static', staticDestination: 'container'},
+            {name: 'static both destination', source: 'static', staticDestination: 'both'},
+            {name: 'signal destination', source: 'signal'},
+            {name: 'callback destination', source: 'callback'}
+        ] as const)('should keep row and container errors aligned after list changes ($name)', ({source, staticDestination}) => {
+            const valueSignal = signal<CatalogEntry[]>([
+                {code: 'A', aliases: ['red']},
+                {code: 'B', aliases: ['blue']},
+                {code: 'C', aliases: ['green']},
+                {code: 'D', aliases: ['yellow']}
+            ]);
+            const signalDestination = signal<ValidationDestination>('items');
+            let callbackDestination: ValidationDestination = 'items';
+            const mySchema = schema<CatalogEntry[]>((path) => {
+                const error = {kind: 'duplicate-alias', message: 'Alias already used'};
+                const comparison = {keys: (entry: CatalogEntry) => entry.aliases, error};
+                if (source === 'static') {
+                    unique(path, {...comparison, destination: staticDestination});
+                } else if (source === 'signal') {
+                    unique(path, {...comparison, destination: signalDestination});
+                } else {
+                    unique(path, {...comparison, destination: () => callbackDestination});
+                }
+            });
+            const catalog = TestBed.runInInjectionContext(() => form(valueSignal, mySchema));
+            const expectedError = {kind: 'duplicate-alias', message: 'Alias already used'};
+
+            const expectState = (expectedOrder: string[], conflictingRows: string[]) => {
+                const rows = valueSignal();
+                expect(rows.map(entry => entry.code)).toEqual(expectedOrder);
+                const destination = source === 'static'
+                    ? staticDestination
+                    : source === 'signal' ? signalDestination() : callbackDestination;
+                const itemErrorsExpected = destination === 'items' || destination === 'both';
+                const containerErrorExpected = destination === 'container' || destination === 'both';
+                const conflictingCodes = new Set(conflictingRows);
+
+                rows.forEach((entry, index) => {
+                    expect(catalog[index]().errors().map(error => ({kind: error.kind, message: error.message})))
+                        .toEqual(itemErrorsExpected && conflictingCodes.has(entry.code) ? [expectedError] : []);
+                });
+                expect(catalog().errors().map(error => ({kind: error.kind, message: error.message})))
+                    .toEqual(containerErrorExpected && conflictingRows.length > 0 ? [expectedError] : []);
+
+                const expectedSummaryCount = (itemErrorsExpected ? conflictingRows.length : 0)
+                    + (containerErrorExpected && conflictingRows.length > 0 ? 1 : 0);
+                const summary = catalog().errorSummary().map(error => ({kind: error.kind, message: error.message}));
+                expect(summary).toHaveLength(expectedSummaryCount);
+                expect(summary.every(error => error.kind === expectedError.kind && error.message === expectedError.message)).toBe(true);
+            };
+            const changeDestination = (destination: ValidationDestination) => {
+                if (source === 'signal') {
+                    signalDestination.set(destination);
+                } else if (source === 'callback') {
+                    callbackDestination = destination;
+                    valueSignal.update(entries => [...entries]);
+                }
+            };
+
+            expectState(['A', 'B', 'C', 'D'], []);
+
+            valueSignal.update(entries => [
+                ...entries.slice(0, 1),
+                {code: 'X', aliases: ['red', 'blue']},
+                ...entries.slice(1)
+            ]);
+            expectState(['A', 'X', 'B', 'C', 'D'], ['A', 'X', 'B']);
+
+            if (source !== 'static') {
+                changeDestination('container');
+                expectState(['A', 'X', 'B', 'C', 'D'], ['A', 'X', 'B']);
+            }
+
+            valueSignal.set([
+                {code: 'B', aliases: ['blue']},
+                {code: 'C', aliases: ['green']},
+                {code: 'X', aliases: ['red', 'blue']},
+                {code: 'D', aliases: ['yellow']},
+                {code: 'A', aliases: ['red']}
+            ]);
+            expectState(['B', 'C', 'X', 'D', 'A'], ['B', 'X', 'A']);
+
+            if (source !== 'static') {
+                changeDestination('both');
+                expectState(['B', 'C', 'X', 'D', 'A'], ['B', 'X', 'A']);
+            }
+
+            valueSignal.update(entries => entries.map(entry => entry.code === 'X'
+                ? {...entry, aliases: ['green']}
+                : entry));
+            expectState(['B', 'C', 'X', 'D', 'A'], ['C', 'X']);
+
+            valueSignal.update(entries => entries.filter(entry => entry.code !== 'X'));
+            expectState(['B', 'C', 'D', 'A'], []);
+        });
+
         it('should allow repeated keys within one row and flag every row sharing keys', () => {
             const {valueSignal, form: catalog} = createCatalogForm([
                 {code: 'A', aliases: ['red', 'red']},

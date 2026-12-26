@@ -7,15 +7,15 @@ title: "uniqueCandidate"
 
 > **uniqueCandidate**\<`Draft`, `Item`, `Id`\>(`path`, `options`): `void`
 
-Defined in: projects/ngx-signal-schema/src/lib/validators/unique-candidate.ts:45
+Defined in: projects/ngx-signal-schema/src/lib/validators/unique-candidate.ts:51
 
 Checks whether a draft's selected keys conflict with any stored item.
-The draft is validated without adding it to the stored collection.
+Reports at most one conflict error, only on the draft field. It does not
+modify the stored list or enforce required input.
 
-Keys, normalization, and filtering empty keys are controlled by `keys`.
-Keys use `Map`'s SameValueZero semantics: `NaN` matches `NaN`, `-0` matches `0`,
-and numeric `0` differs from string `'0'`. A stored item is excluded only when
-`excludeId` identifies exactly one item using strict equality.
+Like `unique()` with `keys`, it compares keys using SameValueZero (`Map`):
+`NaN` matches `NaN`, `-0` matches `0`, and numeric `0` differs from string `'0'`.
+Repeating a key within one value does not create an additional conflict.
 
 ## Type Parameters
 
@@ -51,11 +51,17 @@ The schema path for the draft field that receives a conflict error.
 
 Stored items, a shared key selector, and optional identity exclusion.
 
-`items` is a signal containing the current readonly stored items. `keys` selects
-zero or more string or number keys from the draft or an item. Provide `identity`
-and `excludeId` together to exclude one uniquely identified stored item;
-`excludeId: null` excludes nothing. `error` customizes the conflict kind and
-message; by default the error is `{ kind: 'uniqueCandidate' }`.
+- `items` is a readonly list supplied as a signal, including a `computed()`
+  projection. Changes to `items` or `excludeId` revalidate an unchanged draft.
+- `keys` selects zero or more string or number keys from the draft or a stored
+  item. The selector controls normalization and empty-key filtering. A draft
+  with no selected keys does not conflict.
+- Provide `identity` and `excludeId` together. `identity` is called only for
+  stored items. Exactly one item must match the current `excludeId` by strict
+  equality (`===`) to be excluded. `null`, unknown IDs, and IDs shared by
+  multiple items exclude nothing.
+- `error` customizes the conflict kind and message. The default kind is
+  `'uniqueCandidate'`, with no default message.
 
 ## Returns
 

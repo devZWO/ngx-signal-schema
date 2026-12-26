@@ -16,7 +16,9 @@ Try the [interactive array demo](https://devzwo.github.io/ngx-signal-schema/demo
 
 ## Add and rename from a separate draft
 
-The selector returns a normalized name for a text draft and every normalized name or alias for a stored entry. The validator reports a conflict on the draft field; it does not append, normalize, or otherwise change the saved list.
+Pass the saved list signal as `items` and the current edit ID signal as `excludeId`.
+Changes to either signal revalidate the draft even if the user has not typed anything.
+The selector normalizes the draft name and every saved name and alias before comparison.
 
 {/* recipe-check: unique-candidate.ts */}
 ```ts
@@ -129,7 +131,14 @@ export class CandidateEditorComponent {
 }
 ```
 
-`identity` and `excludeId` are an optional pair. `excludeId: null`, an unknown ID, or an ID found on multiple rows excludes nothing. A conflict with another row's alias still blocks an unchanged rename. The example uses `requiredTrimmed()` for required input; normalization, identity management, and the final list write remain application responsibilities.
+When adding an entry, the edit ID is `null`, so every saved row is checked. When renaming,
+the validator skips only the row uniquely identified by the edit ID. This lets you keep
+an existing name unless another row already uses it as a name or alias. The save handler
+checks that the edit target still exists exactly once before writing the renamed entry.
+
+The application owns key normalization, required input (`requiredTrimmed()`), and the
+final write. The [API reference](/ngx-signal-schema/api/validators/uniquecandidate/)
+specifies the key and ID comparisons and how to customize the draft error.
 
 ## Text drafts do not need an ID
 
@@ -178,5 +187,3 @@ export class TextCandidateComponent {
   });
 }
 ```
-
-Use the interactive [array example](https://devzwo.github.io/ngx-signal-schema/demo/#/array-example) to try normalized conflicts, unchanged renames, and adding a valid draft.

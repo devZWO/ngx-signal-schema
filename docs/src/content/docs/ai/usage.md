@@ -23,13 +23,12 @@ and `FormField` from `@angular/forms/signals`. Avoid internal or deep imports.
   selector owns normalization and empty-key filtering. The `keys` option has not
   been published yet; check that the installed version includes it before use.
 - Use `uniqueCandidate` for an unsaved add or rename draft that must be checked
-  against a separate reactive list. It reports a conflict on the draft field and
-  never commits or mutates the list. Read `items` and the optional `excludeId`
-  signal inside validation; pair `identity` with `excludeId`, and exclude only a
-  row whose ID matches exactly once using strict equality. Normalization,
-  required-field rules, and the eventual write remain application-owned. Check
-  that the installed package release includes this helper; older releases can
-  use an application-owned `validate()` rule. No minimum release is implied here.
+  against a separate reactive list. Pass the list signal as `items`; for a rename,
+  pass the edit ID signal as `excludeId` together with `identity`. The validator
+  rechecks the draft when either signal changes and skips a saved row only if
+  exactly one row matches the ID. It reports conflicts on the draft field without
+  writing to the list. Check that the installed package exports `uniqueCandidate`;
+  otherwise, use an application-owned `validate()` rule.
 - Keep nested form models stable. Use `OptionalBlock`, `mapToOptionalBlock` and
   `applyOptional` for optional objects instead of removing subtrees.
 - Use Angular signals with `set()` and `update()` for model changes. Create
@@ -132,8 +131,9 @@ is acceptable. Use `keys` only after upgrading to a release that includes it.
 
 Use the public package entry point for `uniqueCandidate`. Keep the draft in its
 own form model, and perform one explicit list update only after the form is valid.
-The checked example includes a stable edit ID, accessible draft errors, and a
-shared Add/Rename submit path.
+Choose how to normalize keys in `keys` and enforce non-empty input separately
+with `requiredTrimmed`. The checked example includes a stable edit ID, accessible
+draft errors, and a shared Add/Rename submit path.
 
 <!-- recipe-check: ai-unique-candidate.ts -->
 ```ts
@@ -231,11 +231,6 @@ export class TagEditorComponent {
   }
 }
 ```
-
-`uniqueCandidate` is opt-in and does not change `unique`. Check the installed
-package before importing it; on releases that do not contain the helper, keep a
-custom `validate()` rule in the application instead of relying on an internal
-import or an assumed minimum version.
 
 ## Further examples
 

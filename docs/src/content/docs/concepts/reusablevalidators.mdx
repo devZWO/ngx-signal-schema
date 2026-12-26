@@ -56,7 +56,14 @@ This improves:
 - reuse
 - maintainability
 
-## Choosing how `unique()` compares array rows
+## Choosing a uniqueness validator
+
+Use `unique()` to check rows already present in an array. Use `uniqueCandidate()`
+to check a separate add or rename draft against a reactive saved list before the
+application writes to it. See the [unique candidate recipe](/recipes/unique-candidate/)
+for the add, rename, and text-draft patterns.
+
+### Choosing how `unique()` compares array rows
 
 Use the comparison strategy that matches the shape of the data. `equalFn` and
 `keys` are alternatives; they cannot be supplied together.
@@ -71,12 +78,6 @@ Repeated keys in one row do not make that row invalid. The selector decides
 normalization, case folding, trimming and whether empty strings participate. A
 single comparison key is returned as a one-element array, such as
 `keys: item => [item.code]`.
-
-`unique()` checks rows already present in an array. To validate a separate add or
-rename draft against a reactive saved list, use `uniqueCandidate()` and let the
-application perform the eventual write only after the field is valid. See the
-[unique candidate recipe](/recipes/unique-candidate/) for the identity exclusion,
-signal updates, and text-only draft patterns.
 
 ## Declarative validation
 

@@ -40,10 +40,8 @@ triggered. GitHub Pages must use **GitHub Actions** as its deployment source.
 
 For multi-key array validation, see the [list recipe](https://devzwo.github.io/ngx-signal-schema/recipes/list-recipe/)
 and the [interactive catalog demo](https://devzwo.github.io/ngx-signal-schema/demo/#/array-example).
-For an unsaved add or rename draft, the opt-in `uniqueCandidate()` validator checks
-against the saved list without changing `unique()` or committing data; use a
-package release that contains the helper, or keep an app-owned `validate()` rule
-on older releases. See the [unique candidate recipe](https://devzwo.github.io/ngx-signal-schema/recipes/unique-candidate/).
+To check an unsaved add or rename draft before writing to the list, see the
+[unique candidate recipe](https://devzwo.github.io/ngx-signal-schema/recipes/unique-candidate/).
 
 ## Publishing
 

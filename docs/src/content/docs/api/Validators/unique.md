@@ -7,7 +7,7 @@ title: "unique"
 
 > **unique**\<`S`, `T`\>(`fieldPath`, `options?`): `void`
 
-Defined in: projects/ngx-signal-schema/src/lib/validators/unique.ts:77
+Defined in: projects/ngx-signal-schema/src/lib/validators/unique.ts:101
 
 The `unique` validator checks if all items within an array are unique.
 If duplicates are found, it generates validation errors.
@@ -16,9 +16,16 @@ If duplicates are found, it generates validation errors.
 - **Strings**: Trimmed and compared case-insensitively.
 - **Other types**: Compared using strict equality (`===`).
 
+Provide `keys` to compare one or more string or number keys per array item.
+A row may repeat its own keys; rows that share any key are considered duplicates.
+Key normalization and filtering empty keys are the selector's responsibility.
+Keys are compared using `Map`'s SameValueZero semantics (`NaN` matches `NaN`,
+`-0` matches `0`, and numeric `0` differs from string `'0'`). `keys` and `equalFn`
+are mutually exclusive.
+
 ### Error reporting
-By default, errors are attached to each individual item that is part of a duplicate set.
-This can be configured using the `destination` option.
+Each item found to be duplicated receives at most one error. This can be configured
+using the `destination` option.
 
 ## Type Parameters
 
@@ -30,7 +37,7 @@ The type of the schema path, extending `T[]`, or being null/undefined.
 
 ### T
 
-`T`
+`T` = `ArrayItem`\<`S`\>
 
 The type of the elements in the array.
 
@@ -44,7 +51,7 @@ The SchemaPath to the raw array containing the items to validate.
 
 ### options?
 
-[`ErrorOption`](/ngx-signal-schema/api/other/erroroption/) & `object` & `object`
+ErrorOption & (UniqueComparison\<T\> & \{ destination?: ValidationDestination \| Signal\<ValidationDestination\> \| (() =\> ValidationDestination) \| undefined; \})
 
 Configuration options for the validator.
 
@@ -68,6 +75,15 @@ schema<User[]>(path => {
   unique(path, {
     equalFn: (a, b) => a.id === b.id,
     error: { message: 'User IDs must be unique' }
+  });
+});
+```
+
+```ts
+interface Contact { name: string; emails: string[]; }
+schema<Contact[]>(path => {
+  unique(path, {
+    keys: contact => contact.emails.map(email => email.trim().toLowerCase())
   });
 });
 ```

@@ -1,7 +1,6 @@
 import {ErrorOption} from './error-options';
 import {SchemaPath, SchemaPathTree, validateTree, ValidationError, ReadonlyFieldTree} from '@angular/forms/signals';
 import {isSignal, Signal} from '@angular/core';
-import {getFirstOwner} from './key-owner';
 
 /**
  * Options for where to attach validation errors.
@@ -130,8 +129,10 @@ export function unique<S extends T[] | null | undefined, T = ArrayItem<S>>(
             const firstOwnerByKey = new Map<string | number, number>();
             for (let i = 0; i < items.length; i++) {
                 for (const key of options.keys(items[i])) {
-                    const firstOwner = getFirstOwner(firstOwnerByKey, key, i);
-                    if (firstOwner !== i) {
+                    const firstOwner = firstOwnerByKey.get(key);
+                    if (firstOwner === undefined) {
+                        firstOwnerByKey.set(key, i);
+                    } else if (firstOwner !== i) {
                         duplicateIndices.add(firstOwner);
                         duplicateIndices.add(i);
                     }

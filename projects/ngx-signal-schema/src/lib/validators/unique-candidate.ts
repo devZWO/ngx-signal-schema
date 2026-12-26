@@ -1,7 +1,6 @@
 import {Signal} from '@angular/core';
 import {SchemaPath, validate, ValidationError} from '@angular/forms/signals';
 import {ErrorOption} from './error-options';
-import {getFirstOwner} from './key-owner';
 
 /**
  * Checks whether a draft's selected keys conflict with any stored item.
@@ -76,13 +75,12 @@ export function uniqueCandidate<Draft, Item, Id extends string | number>(
             }
         }
 
-        const firstOwnerByKey = new Map<string | number, number>();
-        const candidateOwner = -1;
+        const candidateKeys = new Set<string | number>();
         for (const key of options.keys(draft)) {
-            getFirstOwner(firstOwnerByKey, key, candidateOwner);
+            candidateKeys.add(key);
         }
 
-        if (firstOwnerByKey.size === 0) {
+        if (candidateKeys.size === 0) {
             return null;
         }
 
@@ -91,8 +89,7 @@ export function uniqueCandidate<Draft, Item, Id extends string | number>(
                 continue;
             }
             for (const key of options.keys(items[index])) {
-                const firstOwner = getFirstOwner(firstOwnerByKey, key, index);
-                if (firstOwner === candidateOwner) {
+                if (candidateKeys.has(key)) {
                     return {
                         kind: options.error?.kind ?? 'uniqueCandidate',
                         message: options.error?.message

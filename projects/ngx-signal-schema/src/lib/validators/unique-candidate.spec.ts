@@ -163,7 +163,7 @@ describe('uniqueCandidate validator', () => {
         expect(draftForm().errorSummary()).toHaveLength(1);
     });
 
-    it('ignores stored-list conflicts when they do not match a draft key', () => {
+    it('ignores unrelated stored-list conflicts and reports a later matching key', () => {
         const stored = signal<Entry[]>([
             {id: 1, aliases: ['shared']},
             {id: 2, aliases: ['shared']}
@@ -178,6 +178,8 @@ describe('uniqueCandidate validator', () => {
         const draftForm = TestBed.runInInjectionContext(() => form(draft, draftSchema));
 
         expect(draftForm().errors()).toEqual([]);
+        stored.set([...stored(), {id: 3, aliases: ['blue']}]);
+        expect(draftForm().errors()).toHaveLength(1);
     });
 
     it('uses a computed readonly projection for text drafts without an identity', () => {

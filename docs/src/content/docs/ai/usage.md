@@ -237,7 +237,7 @@ export class TagEditorComponent {
 - [Getting started](/gettingstarted/)
 - [Conditional contact form](/recipes/contact-form/)
 - [Dynamic lists and uniqueness](/recipes/list-recipe/)
-- [Draft uniqueness before saving](/recipes/unique-candidate/)
+- [Draft uniqueness before saving](/ngx-signal-schema/recipes/unique-candidate/)
 - [API reference](/api/readme/)
 
 The npm package includes this guide at `ai/usage.md` and the getting started,

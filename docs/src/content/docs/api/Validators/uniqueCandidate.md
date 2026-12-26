@@ -7,7 +7,7 @@ title: "uniqueCandidate"
 
 > **uniqueCandidate**\<`Draft`, `Item`, `Id`\>(`path`, `options`): `void`
 
-Defined in: projects/ngx-signal-schema/src/lib/validators/unique-candidate.ts:51
+Defined in: projects/ngx-signal-schema/src/lib/validators/unique-candidate.ts:50
 
 Checks whether a draft's selected keys conflict with any stored item.
 Reports at most one conflict error, only on the draft field. It does not

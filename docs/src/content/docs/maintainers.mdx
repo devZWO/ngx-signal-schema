@@ -93,6 +93,30 @@ unmarked and mark the runnable steps that assemble a complete example.
 The temporary sources and compiler configuration are recreated in
 `tmp/recipe-check/`. Edit the documentation source rather than these files.
 
+## `uniqueCandidate()` contract
+
+`uniqueCandidate()` validates a draft field against an external `Signal` of saved
+items. Read the list and the optional `excludeId` signal inside the validator's
+`validate()` callback so list replacements and edit-target changes revalidate an
+unchanged draft. A `computed()` list projection is also a valid reactive source.
+
+The optional `identity` and `excludeId` options must be supplied together.
+`identity` is read only from saved rows, and IDs are compared with strict `===`;
+`null`, unknown IDs, and IDs found on more than one row exclude nothing. This
+identity check is separate from key ownership: only the one uniquely identified
+row is omitted from the candidate comparison.
+
+Both `unique()` and `uniqueCandidate()` use `Map` key semantics for the `keys`
+option: `NaN` matches `NaN`, `-0` matches `0`, and numeric `0` differs from the
+string `'0'`. A selector may return multiple keys, and repeating one key within
+the same row does not create an additional conflict.
+
+The candidate validator reports at most one error on the draft field. It does
+not mutate saved data, write errors manually, normalize values, enforce required
+fields, or decide when an edit is committed. Those responsibilities belong to
+the consuming application; use a separate rule such as `requiredTrimmed()` when
+the draft must be non-empty.
+
 ### GitHub Actions
 
 `main.yml` runs CI and exposes `workflow_call` inputs for release validation.

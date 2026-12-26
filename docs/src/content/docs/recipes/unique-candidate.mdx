@@ -1,0 +1,182 @@
+---
+title: "Validate a Unique Draft Before Saving"
+description: "Check an add or rename draft against a reactive saved list without mutating that list."
+---
+
+`unique()` validates the values already stored in an array. For an add or rename form, keep the draft in a separate field and use `uniqueCandidate()` to compare it against the saved rows before the application writes anything.
+
+This recipe covers:
+
+- normalized keys shared by a draft and saved rows;
+- a stable row identity that is excluded only when it matches exactly one saved row;
+- a shared submit handler that writes once, only after validation;
+- a text-only draft backed by a `computed()` projection, without inventing a draft ID.
+
+Try the [interactive array demo](https://devzwo.github.io/ngx-signal-schema/demo/#/array-example), which includes a separate candidate editor next to the saved list.
+
+## Add and rename from a separate draft
+
+The selector returns a normalized name for a text draft and every normalized name or alias for a stored entry. The validator reports a conflict on the draft field; it does not append, normalize, or otherwise change the saved list.
+
+{/* recipe-check: unique-candidate.ts */}
+```ts
+import {Component, computed, signal} from '@angular/core';
+import {FormField, form} from '@angular/forms/signals';
+import {requiredTrimmed, uniqueCandidate} from '@devzwo/ngx-signal-schema';
+
+interface CatalogEntry {
+  id: number;
+  name: string;
+  aliases: string[];
+}
+
+interface CandidateDraft {
+  name: string;
+}
+
+const initialEntries: CatalogEntry[] = [
+  {id: 1, name: 'Blue', aliases: ['Azure']},
+  {id: 2, name: 'Green', aliases: ['Emerald']},
+];
+
+function normalizedKey(value: string): string {
+  return value.trim().toLowerCase();
+}
+
+@Component({
+  selector: 'app-candidate-editor',
+  imports: [FormField],
+  template: `
+    <section aria-labelledby="candidate-heading">
+      <h2 id="candidate-heading">Saved catalog</h2>
+      <ul>
+        @for (entry of entries(); track entry.id) {
+          <li>
+            {{ entry.name }} — aliases: {{ entry.aliases.join(', ') }}
+            <button type="button" (click)="beginRename(entry)">Rename {{ entry.name }}</button>
+          </li>
+        }
+      </ul>
+
+      <form (submit)="save($event)">
+        <label for="candidate-name">Draft name</label>
+        <input
+          id="candidate-name"
+          [formField]="candidateForm.name"
+          [attr.aria-invalid]="candidateForm.name().invalid() ? 'true' : null"
+          [attr.aria-describedby]="candidateForm.name().errors().length ? 'candidate-error' : null" />
+        @if (candidateForm.name().errors().find(error => error.kind === 'uniqueCandidate' || error.kind === 'required'); as error) {
+          <p id="candidate-error" role="alert">
+            {{ error.message ?? (error.kind === 'required' ? 'Enter a name.' : 'This name or alias is already in use.') }}
+          </p>
+        }
+        <button type="submit">{{ editingId() === null ? 'Add entry' : 'Save rename' }}</button>
+        <button type="button" (click)="cancel()">Cancel</button>
+        <button type="button" (click)="reset()">Reset example</button>
+      </form>
+    </section>
+  `,
+})
+export class CandidateEditorComponent {
+  readonly entries = signal<CatalogEntry[]>([...initialEntries]);
+  readonly editingId = signal<number | null>(null);
+  private readonly draft = signal<CandidateDraft>({name: ''});
+
+  readonly candidateForm = form(this.draft, path => {
+    requiredTrimmed(path.name);
+    uniqueCandidate(path.name, {
+      items: this.entries,
+      identity: entry => entry.id,
+      excludeId: this.editingId,
+      keys: value => (typeof value === 'string' ? [value] : [value.name, ...value.aliases])
+        .map(normalizedKey)
+        .filter(key => key.length > 0),
+      error: {kind: 'uniqueCandidate', message: 'This name or alias is already in use.'},
+    });
+  });
+
+  beginRename(entry: CatalogEntry): void {
+    this.editingId.set(entry.id);
+    this.draft.set({name: entry.name});
+  }
+
+  save(event: Event): void {
+    event.preventDefault();
+    if (this.candidateForm().invalid()) return;
+
+    const name = this.candidateForm.name().value();
+    const id = this.editingId();
+    const currentEntries = this.entries();
+    if (id === null) {
+      const newId = Math.max(0, ...currentEntries.map(entry => entry.id)) + 1;
+      this.entries.update(entries => [...entries, {id: newId, name, aliases: []}]);
+    } else {
+      if (currentEntries.filter(entry => entry.id === id).length !== 1) return;
+      this.entries.update(entries => entries.map(entry => entry.id === id ? {...entry, name} : entry));
+    }
+    this.cancel();
+  }
+
+  cancel(): void {
+    this.editingId.set(null);
+    this.draft.set({name: ''});
+  }
+
+  reset(): void {
+    this.entries.set([...initialEntries]);
+    this.cancel();
+  }
+}
+```
+
+`identity` and `excludeId` are an optional pair. `excludeId: null`, an unknown ID, or an ID found on multiple rows excludes nothing. A conflict with another row's alias still blocks an unchanged rename. The example uses `requiredTrimmed()` for required input; normalization, identity management, and the final list write remain application responsibilities.
+
+## Text drafts do not need an ID
+
+When the saved source is a list of objects but the draft is a string, pass a readonly `computed()` projection as `items`. The draft remains a text field and is not assigned a synthetic identity.
+
+{/* recipe-check: unique-candidate.ts */}
+```ts
+interface Label {
+  id: number;
+  text: string;
+}
+
+interface LabelDraft {
+  text: string;
+}
+
+@Component({
+  selector: 'app-text-candidate',
+  imports: [FormField],
+  template: `
+    <ul>
+      @for (label of labels(); track label.id) {
+        <li>{{ label.text }}</li>
+      }
+    </ul>
+    <label for="label-draft">New label</label>
+    <input id="label-draft" [formField]="labelForm.text" />
+    @if (labelForm.text().errors().find(error => error.kind === 'uniqueCandidate'); as error) {
+      <p role="alert">{{ error.message ?? 'This label is already in use.' }}</p>
+    }
+  `,
+})
+export class TextCandidateComponent {
+  readonly labels = signal<Label[]>([
+    {id: 1, text: 'Roadmap'},
+    {id: 2, text: 'Release plan'},
+  ]);
+  readonly labelTexts = computed(() => this.labels().map(label => label.text));
+  private readonly draft = signal<LabelDraft>({text: ''});
+
+  readonly labelForm = form(this.draft, path => {
+    uniqueCandidate(path.text, {
+      items: this.labelTexts,
+      keys: value => [normalizedKey(value)],
+    });
+  });
+}
+```
+
+Use the interactive [array example](https://devzwo.github.io/ngx-signal-schema/demo/#/array-example) to try normalized conflicts, unchanged renames, and adding a valid draft.

@@ -286,6 +286,35 @@ default comparison, and `equalFn` continues to provide pairwise custom equality.
 The `keys` option has not been published yet; check that the installed version
 includes it before use.
 
+### Validating an unsaved candidate
+
+Use `uniqueCandidate()` when an add or rename draft is not yet part of the array.
+It checks the draft field against a reactive saved list and reports a conflict
+only on that field; it does not mutate the list or change the existing `unique()`
+validator. `identity` and `excludeId` are an optional pair, and an item is omitted
+only when its ID matches exactly one saved row. `null`, unknown, and ambiguous IDs
+exclude nothing.
+
+```typescript
+import {uniqueCandidate} from '@devzwo/ngx-signal-schema';
+
+uniqueCandidate(path.name, {
+    items: savedEntries,
+    identity: entry => entry.id,
+    excludeId: editingId,
+    keys: value => typeof value === 'string'
+        ? [value.trim().toLowerCase()]
+        : [value.name, ...value.aliases].map(alias => alias.trim().toLowerCase())
+});
+```
+
+The application still owns normalization policy, required-field validation, edit
+state, and the write after a valid submit. `uniqueCandidate()` is opt-in: check
+that the installed package release exports it. For older releases, implement an
+application-owned `validate()` rule rather than importing an internal file.
+See the [unique candidate recipe](https://devzwo.github.io/ngx-signal-schema/recipes/unique-candidate/)
+for complete Add/Rename and text-draft examples.
+
 ---
 
 ## 📚 API
@@ -328,6 +357,7 @@ Specialized validators for Signal Forms.
 - `integer(path, options)`: Validates that a value is a whole number. **Error keys:** `integer.isInteger`, `integer.digitCount`
 - `mimeType(path, allowedTypes)`: Validation of file types. Supports wildcards (`image/*`) and reactive arrays. **Error key:** `mimeType`
 - `unique(path, options)`: Ensures all items in an array are unique using the default comparison, custom `equalFn`, or shared `keys`; errors can target the container, duplicate items, or both. **Error key:** `unique`
+- `uniqueCandidate(path, options)`: Opt-in validation for an unsaved draft against a reactive saved list; reports only on the draft field and can exclude one uniquely identified row. **Error key:** `uniqueCandidate`
 - `oneOfPattern(values, options)`: Helper that generates a `RegExp` matching any of the provided values. Useful with the built-in `pattern` validator.
 - `year(path)`: Specialized validator for years (`YYYY`) in text form. **Error key:** `year`
 

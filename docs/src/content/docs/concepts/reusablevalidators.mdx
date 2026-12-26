@@ -72,6 +72,12 @@ normalization, case folding, trimming and whether empty strings participate. A
 single comparison key is returned as a one-element array, such as
 `keys: item => [item.code]`.
 
+`unique()` checks rows already present in an array. To validate a separate add or
+rename draft against a reactive saved list, use `uniqueCandidate()` and let the
+application perform the eventual write only after the field is valid. See the
+[unique candidate recipe](/recipes/unique-candidate/) for the identity exclusion,
+signal updates, and text-only draft patterns.
+
 ## Declarative validation
 
 Reusable validators also make schemas easier to read.

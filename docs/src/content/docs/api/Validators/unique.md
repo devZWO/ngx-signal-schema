@@ -7,7 +7,7 @@ title: "unique"
 
 > **unique**\<`S`, `T`\>(`fieldPath`, `options?`): `void`
 
-Defined in: projects/ngx-signal-schema/src/lib/validators/unique.ts:101
+Defined in: projects/ngx-signal-schema/src/lib/validators/unique.ts:102
 
 The `unique` validator checks if all items within an array are unique.
 If duplicates are found, it generates validation errors.

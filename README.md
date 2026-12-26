@@ -40,6 +40,8 @@ triggered. GitHub Pages must use **GitHub Actions** as its deployment source.
 
 For multi-key array validation, see the [list recipe](https://devzwo.github.io/ngx-signal-schema/recipes/list-recipe/)
 and the [interactive catalog demo](https://devzwo.github.io/ngx-signal-schema/demo/#/array-example).
+To check an unsaved add or rename draft before writing to the list, see the
+[unique candidate recipe](https://devzwo.github.io/ngx-signal-schema/recipes/unique-candidate/).
 
 ## Publishing
 

@@ -37,12 +37,14 @@ type ArrayItem<S> = NonNullable<S> extends (infer T)[] ? T : never;
  * @typeParam S - The type of the schema path, extending `T[]`, or being null/undefined.
  * @typeParam T - The type of the elements in the array.
  *
- * @param fieldPath - The {@link SchemaPath} to the raw array containing the items to validate.
+ * @param fieldPath - The schema path to the raw array containing the items to validate.
  * @param options - Configuration options for the validator.
- * @param options.error - Custom error configuration (kind and message). Defaults to `{ kind: 'unique' }`.
- * @param options.equalFn - A custom function to determine equality between two items.
- * @param options.keys - A selector for one or more keys per item; mutually exclusive with `equalFn`.
- * @param options.destination - Determines where the validation errors should be attached.
+ *
+ * @remarks
+ * - `error` customizes the error kind and message; the default kind is `unique`.
+ * - `equalFn` determines equality between two items and is mutually exclusive with `keys`.
+ * - `keys` selects one or more keys per item and is mutually exclusive with `equalFn`.
+ * - `destination` determines where validation errors are attached:
  *   - `'items'`: (Default) The error is attached only to the individual items that are duplicated. Useful for highlighting the specific problematic fields.
  *   - `'container'`: The error is attached only to the array itself. Useful for showing a single summary error.
  *   - `'both'`: The error is attached to both the array and the duplicated items.

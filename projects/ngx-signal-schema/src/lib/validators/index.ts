@@ -7,5 +7,6 @@ export * from './required-if-other-filled';
 export * from './required-defined';
 export * from './required-trimmed';
 export * from './unique';
+export * from './unique-candidate';
 export * from './not-only-blank';
 export * from './error-options';

@@ -22,6 +22,13 @@ and `FormField` from `@angular/forms/signals`. Avoid internal or deep imports.
   `[item.code]` for one key. `keys` and `equalFn` are alternatives, and the
   selector owns normalization and empty-key filtering. The `keys` option has not
   been published yet; check that the installed version includes it before use.
+- Use `uniqueCandidate` for an unsaved add or rename draft that must be checked
+  against a separate reactive list. Pass the list signal as `items`; for a rename,
+  pass the edit ID signal as `excludeId` together with `identity`. The validator
+  rechecks the draft when either signal changes and skips a saved row only if
+  exactly one row matches the ID. It reports conflicts on the draft field without
+  writing to the list. Check that the installed package exports `uniqueCandidate`;
+  otherwise, use an application-owned `validate()` rule.
 - Keep nested form models stable. Use `OptionalBlock`, `mapToOptionalBlock` and
   `applyOptional` for optional objects instead of removing subtrees.
 - Use Angular signals with `set()` and `update()` for model changes. Create
@@ -120,11 +127,117 @@ currently published version. Older releases can use `equalFn` for pairwise item
 comparison or compare a derived array only when losing row-to-field association
 is acceptable. Use `keys` only after upgrading to a release that includes it.
 
+## Check an unsaved candidate before saving
+
+Use the public package entry point for `uniqueCandidate`. Keep the draft in its
+own form model, and perform one explicit list update only after the form is valid.
+Choose how to normalize keys in `keys` and enforce non-empty input separately
+with `requiredTrimmed`. The checked example includes a stable edit ID, accessible
+draft errors, and a shared Add/Rename submit path.
+
+<!-- recipe-check: ai-unique-candidate.ts -->
+```ts
+import {Component, signal} from '@angular/core';
+import {FormField, form} from '@angular/forms/signals';
+import {requiredTrimmed, uniqueCandidate} from '@devzwo/ngx-signal-schema';
+
+interface Tag {
+  id: number;
+  name: string;
+  aliases: string[];
+}
+
+interface TagDraft {
+  name: string;
+}
+
+function normalizedKey(value: string): string {
+  return value.trim().toLowerCase();
+}
+
+@Component({
+  selector: 'app-tag-editor',
+  imports: [FormField],
+  template: `
+    <ul>
+      @for (tag of tags(); track tag.id) {
+        <li>
+          {{ tag.name }}
+          <button type="button" (click)="beginRename(tag)">Rename {{ tag.name }}</button>
+        </li>
+      }
+    </ul>
+    <form (submit)="save($event)">
+      <label for="tag-name">Draft name</label>
+      <input
+        id="tag-name"
+        [formField]="tagForm.name"
+        [attr.aria-describedby]="tagForm.name().errors().length ? 'tag-error' : null" />
+      @if (tagForm.name().errors().find(error => error.kind === 'uniqueCandidate' || error.kind === 'required'); as error) {
+        <p id="tag-error" role="alert">
+          {{ error.message ?? (error.kind === 'required' ? 'Enter a name.' : 'This name is already in use.') }}
+        </p>
+      }
+      <button type="submit">{{ editingId() === null ? 'Add' : 'Save rename' }}</button>
+      <button type="button" (click)="cancel()">Cancel</button>
+    </form>
+  `,
+})
+export class TagEditorComponent {
+  readonly tags = signal<Tag[]>([
+    {id: 1, name: 'Blue', aliases: ['Azure']},
+    {id: 2, name: 'Green', aliases: ['Emerald']},
+  ]);
+  readonly editingId = signal<number | null>(null);
+  private readonly draft = signal<TagDraft>({name: ''});
+
+  readonly tagForm = form(this.draft, path => {
+    requiredTrimmed(path.name);
+    uniqueCandidate(path.name, {
+      items: this.tags,
+      identity: tag => tag.id,
+      excludeId: this.editingId,
+      keys: value => (typeof value === 'string' ? [value] : [value.name, ...value.aliases])
+        .map(normalizedKey)
+        .filter(key => key.length > 0),
+    });
+  });
+
+  beginRename(tag: Tag): void {
+    this.editingId.set(tag.id);
+    this.draft.set({name: tag.name});
+  }
+
+  save(event: Event): void {
+    event.preventDefault();
+    if (this.tagForm().invalid()) return;
+
+    const name = this.tagForm.name().value();
+    const id = this.editingId();
+    const saved = this.tags();
+    if (id === null) {
+      const newId = Math.max(0, ...saved.map(tag => tag.id)) + 1;
+      this.tags.update(tags => [...tags, {id: newId, name, aliases: []}]);
+    } else {
+      if (saved.filter(tag => tag.id === id).length !== 1) return;
+      this.tags.update(tags => tags.map(tag => tag.id === id ? {...tag, name} : tag));
+    }
+    this.cancel();
+  }
+
+  cancel(): void {
+    this.editingId.set(null);
+    this.draft.set({name: ''});
+  }
+}
+```
+
 ## Further examples
 
 - [Getting started](/gettingstarted/)
 - [Conditional contact form](/recipes/contact-form/)
 - [Dynamic lists and uniqueness](/recipes/list-recipe/)
+- [Draft uniqueness before saving](/ngx-signal-schema/recipes/unique-candidate/)
 - [API reference](/api/readme/)
 
 The npm package includes this guide at `ai/usage.md` and the getting started,

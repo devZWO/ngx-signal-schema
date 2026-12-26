@@ -19,6 +19,7 @@ export default defineConfig({
                     tsconfig: '../projects/ngx-signal-schema/tsconfig.lib.json',
                     typeDoc: {
                         router: 'category',
+                        intentionallyNotExported: ['LogicOptions', 'ArrayItem'],
                     }
                 }),
             ],
@@ -47,7 +48,8 @@ export default defineConfig({
                     items: [
                         // Each item here is one entry in the navigation menu.
                         {label: 'Contact Form', slug: 'recipes/contact-form'},
-                        {label: 'Listings Form', slug: 'recipes/list-recipe'}
+                        {label: 'Listings Form', slug: 'recipes/list-recipe'},
+                        {label: 'Unique Candidate', slug: 'recipes/unique-candidate'}
                     ],
                 },
                 {

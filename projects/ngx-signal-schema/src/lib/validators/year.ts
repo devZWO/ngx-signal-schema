@@ -15,9 +15,10 @@ const isIntegerTextRegex = /^\d*$/
  *
  * @param config - Provides custom error options for validation errors.
  *
- * @important
- * **Unexpectedly the custom error kind will NOT override the default error kind for minLength and maxLength, only the error kind for the pattern.**
- *
+ * @remarks
+ * A custom error kind overrides the default kind for all three checks. If only a
+ * custom message is provided, the default kinds remain `minLength`, `maxLength`,
+ * and `year`.
  *
  * @example
  * year(path.birthYear);

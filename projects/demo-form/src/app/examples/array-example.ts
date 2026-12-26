@@ -1,6 +1,6 @@
 import {Component, signal} from '@angular/core';
 import {applyWhen, disabled, form, FormField, hidden, readonly, schema} from '@angular/forms/signals';
-import {unique, ValidationDestination} from '@devzwo/ngx-signal-schema';
+import {requiredTrimmed, unique, uniqueCandidate, ValidationDestination} from '@devzwo/ngx-signal-schema';
 import {ChipListField} from '../../shared/components/chip-list-field';
 import {MatCheckboxModule} from '@angular/material/checkbox';
 import {MatRadioModule} from '@angular/material/radio';
@@ -18,6 +18,12 @@ interface CatalogEntry {
 
 interface CatalogFormModel {
     entries: CatalogEntry[];
+}
+
+interface CandidateEntry {
+    id: number;
+    name: string;
+    aliases: string[];
 }
 
 
@@ -183,6 +189,71 @@ interface CatalogFormModel {
                 </div>
             </section>
 
+            <section class="flex flex-col gap-4 rounded-lg border p-4" aria-labelledby="candidate-heading">
+                <div>
+                    <h2 id="candidate-heading" class="text-xl font-semibold text-cyan-800">Reactive unique candidate</h2>
+                    <p class="text-gray-700">
+                        The draft is checked against every saved name and alias without changing the list. Rename a row to see its own keys excluded;
+                        a collision with another row or alias still blocks submission.
+                    </p>
+                    <p class="text-sm text-gray-600">
+                        Try “Blue” or “Azure”, then try the unchanged name while editing Blue. The list changes only after a valid submit.
+                    </p>
+                </div>
+
+                <div class="grid gap-6 md:grid-cols-2">
+                    <div class="flex flex-col gap-2">
+                        <h3 class="font-semibold">Saved entries</h3>
+                        <ul id="candidate-list" class="flex flex-col gap-2">
+                            @for (entry of candidateEntries(); track entry.id) {
+                                <li class="flex items-center justify-between gap-3 rounded border border-gray-200 p-2" [attr.data-entry-id]="entry.id">
+                                    <span>
+                                        <strong>{{ entry.name }}</strong>
+                                        <span class="text-sm text-gray-600"> — aliases: {{ entry.aliases.join(', ') || 'none' }}</span>
+                                    </span>
+                                    <button
+                                        type="button"
+                                        class="rounded border border-cyan-700 px-3 py-1 text-cyan-800"
+                                        [attr.aria-label]="'Rename ' + entry.name"
+                                        (click)="beginCandidateRename(entry)">
+                                        Rename
+                                    </button>
+                                </li>
+                            }
+                        </ul>
+                    </div>
+
+                    <form id="candidate-editor" class="flex flex-col gap-3" (submit)="submitCandidate($event)">
+                        <h3 class="font-semibold">{{ editingCandidateId() === null ? 'Add an entry' : 'Rename an entry' }}</h3>
+                        <div class="flex flex-col gap-1">
+                            <label for="candidate-draft">Draft name</label>
+                            <input
+                                id="candidate-draft"
+                                [formField]="candidateForm"
+                                [attr.aria-invalid]="candidateForm().invalid() ? 'true' : null"
+                                [attr.aria-describedby]="candidateForm().errors().length > 0 ? 'candidate-draft-error' : null"
+                                class="rounded border border-gray-400 px-2 py-1" />
+                            @if (candidateForm().errors().find(error => error.kind === 'uniqueCandidate' || error.kind === 'required'); as draftError) {
+                                <p id="candidate-draft-error" class="text-sm text-red-700" role="alert">
+                                    {{ draftError.message ?? (draftError.kind === 'required' ? 'Enter a name before saving.' : 'This name or alias is already in use.') }}
+                                </p>
+                            }
+                        </div>
+                        <div class="flex flex-wrap gap-2">
+                            <button id="submit-candidate" type="submit" class="rounded bg-cyan-700 px-3 py-2 text-white">
+                                {{ editingCandidateId() === null ? 'Add entry' : 'Save rename' }}
+                            </button>
+                            <button id="cancel-candidate" type="button" class="rounded border border-gray-500 px-3 py-2" (click)="cancelCandidateEdit()">
+                                Cancel
+                            </button>
+                            <button id="reset-candidates" type="button" class="rounded border border-gray-500 px-3 py-2" (click)="resetCandidates()">
+                                Reset example
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </section>
+
             <app-chip-list-field [fieldTree]="form.mySuperHeroSkills" [suggestions]="suggestions" label="Super Hero Skills" inputPlaceholder="Drink 20 Coffee"/>
 
         </section>
@@ -194,6 +265,29 @@ export class ArrayExample {
     protected readonly enableState = signal<'' | 'readonly' | 'hidden' | 'disabled'>('');
     protected readonly validationDestination = signal<ValidationDestination>('items');
     protected readonly catalogKeyMode = signal<'aliases' | 'code'>('aliases');
+
+    private createCandidateEntries(): CandidateEntry[] {
+        return [
+            {id: 1, name: 'Blue', aliases: ['Azure']},
+            {id: 2, name: 'Green', aliases: ['Emerald']},
+            {id: 3, name: 'Amber', aliases: ['Gold']}
+        ];
+    }
+
+    protected readonly candidateEntries = signal(this.createCandidateEntries());
+    protected readonly editingCandidateId = signal<number | null>(null);
+    private readonly candidateDraft = signal('');
+    protected readonly candidateForm = form(this.candidateDraft, (path) => {
+        requiredTrimmed(path);
+        uniqueCandidate(path, {
+            items: this.candidateEntries,
+            identity: entry => entry.id,
+            excludeId: this.editingCandidateId,
+            keys: value => typeof value === 'string'
+                ? [this.normalizeCandidateKey(value)].filter(key => key.length > 0)
+                : [value.name, ...value.aliases].map(name => this.normalizeCandidateKey(name)).filter(key => key.length > 0)
+        });
+    });
 
     private createCatalogEntries(): CatalogEntry[] {
         return [
@@ -281,5 +375,47 @@ export class ArrayExample {
     protected resetCatalog(): void {
         this.catalogKeyMode.set('aliases');
         this.catalogModel.set({entries: this.createCatalogEntries()});
+    }
+
+    protected beginCandidateRename(entry: CandidateEntry): void {
+        this.editingCandidateId.set(entry.id);
+        this.candidateDraft.set(entry.name);
+    }
+
+    protected submitCandidate(event: Event): void {
+        event.preventDefault();
+        if (this.candidateForm().invalid()) {
+            return;
+        }
+
+        const name = this.candidateForm().value();
+        const editingId = this.editingCandidateId();
+        const entries = this.candidateEntries();
+        if (editingId === null) {
+            const id = Math.max(0, ...entries.map(entry => entry.id)) + 1;
+            this.candidateEntries.update(current => [...current, {id, name, aliases: []}]);
+        } else {
+            const matchingEntries = entries.filter(entry => entry.id === editingId);
+            if (matchingEntries.length !== 1) {
+                return;
+            }
+            this.candidateEntries.update(current => current.map(entry => entry.id === editingId ? {...entry, name} : entry));
+        }
+
+        this.cancelCandidateEdit();
+    }
+
+    protected cancelCandidateEdit(): void {
+        this.editingCandidateId.set(null);
+        this.candidateDraft.set('');
+    }
+
+    protected resetCandidates(): void {
+        this.candidateEntries.set(this.createCandidateEntries());
+        this.cancelCandidateEdit();
+    }
+
+    private normalizeCandidateKey(value: string): string {
+        return value.trim().toLowerCase();
     }
 }

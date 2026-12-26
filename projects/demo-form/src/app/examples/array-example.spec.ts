@@ -1,5 +1,5 @@
 import {ComponentFixture, TestBed} from '@angular/core/testing';
-import {beforeEach, describe, expect, it} from 'vitest';
+import {beforeEach, describe, expect, it, vi} from 'vitest';
 import {ArrayExample} from './array-example';
 
 describe('ArrayExample catalog', () => {
@@ -26,6 +26,26 @@ describe('ArrayExample catalog', () => {
         const element = input(selector);
         element.value = value;
         element.dispatchEvent(new Event('input', {bubbles: true}));
+        fixture.detectChanges();
+        await fixture.whenStable();
+        fixture.detectChanges();
+    }
+
+    async function submitDraftWithEnter(): Promise<void> {
+        const draftInput = input('#candidate-draft');
+        draftInput.dispatchEvent(new KeyboardEvent('keydown', {key: 'Enter', bubbles: true, cancelable: true}));
+        const editor = (fixture.nativeElement as HTMLElement).querySelector<HTMLFormElement>('#candidate-editor');
+        expect(editor).toBeTruthy();
+        editor?.requestSubmit();
+        fixture.detectChanges();
+        await fixture.whenStable();
+        fixture.detectChanges();
+    }
+
+    async function clickButton(selector: string): Promise<void> {
+        const button = (fixture.nativeElement as HTMLElement).querySelector<HTMLButtonElement>(selector);
+        expect(button).toBeTruthy();
+        button?.click();
         fixture.detectChanges();
         await fixture.whenStable();
         fixture.detectChanges();
@@ -159,5 +179,121 @@ describe('ArrayExample catalog', () => {
         expect(root.textContent).toContain("Sets the Array to 'disabled'.");
         await clickControl('mat-radio-button[value=""] input');
         expect(root.textContent).toContain('Enables the Array');
+    });
+
+    it('explains candidate checks and associates conflict errors with the draft field', async () => {
+        const root = fixture.nativeElement as HTMLElement;
+        expect(root.textContent).toContain('without changing the list');
+        expect(root.textContent).toContain('a collision with another row or alias still blocks submission');
+
+        await setInputValue('#candidate-draft', 'Azure');
+        const draft = input('#candidate-draft');
+        expect(draft.getAttribute('aria-invalid')).toBe('true');
+        expect(draft.getAttribute('aria-describedby')).toBe('candidate-draft-error');
+        expect(root.querySelector('#candidate-draft-error')?.getAttribute('role')).toBe('alert');
+        expect(root.querySelector('#candidate-draft-error')?.textContent).toContain('already in use');
+    });
+
+    it('blocks duplicate Enter submission and adds one valid draft exactly once', async () => {
+        const root = fixture.nativeElement as HTMLElement;
+        const component = fixture.componentInstance;
+        // @ts-expect-error - inspect the protected saved-entry signal for write counts
+        const updateSpy = vi.spyOn(component.candidateEntries, 'update');
+
+        await setInputValue('#candidate-draft', 'Azure');
+        await submitDraftWithEnter();
+        expect(root.querySelectorAll('#candidate-list [data-entry-id]')).toHaveLength(3);
+        expect(input('#candidate-draft').value).toBe('Azure');
+        expect(updateSpy).not.toHaveBeenCalled();
+
+        await setInputValue('#candidate-draft', 'Violet');
+        await submitDraftWithEnter();
+        expect(root.querySelectorAll('#candidate-list [data-entry-id]')).toHaveLength(4);
+        expect(root.querySelector('#candidate-list')?.textContent).toContain('Violet');
+        expect(updateSpy).toHaveBeenCalledTimes(1);
+
+        await submitDraftWithEnter();
+        expect(root.querySelectorAll('#candidate-list [data-entry-id]')).toHaveLength(4);
+        expect(updateSpy).toHaveBeenCalledTimes(1);
+        expect(root.querySelector('#candidate-draft-error')?.textContent).toContain('Enter a name');
+    });
+
+    it('excludes the selected row for an unchanged rename but blocks another row alias', async () => {
+        const root = fixture.nativeElement as HTMLElement;
+        const component = fixture.componentInstance;
+        // @ts-expect-error - inspect the protected saved-entry signal for write counts
+        const updateSpy = vi.spyOn(component.candidateEntries, 'update');
+
+        await clickButton('button[aria-label="Rename Blue"]');
+        expect(input('#candidate-draft').value).toBe('Blue');
+        expect(input('#candidate-draft').getAttribute('aria-invalid')).toBeNull();
+
+        await setInputValue('#candidate-draft', 'Emerald');
+        expect(input('#candidate-draft').getAttribute('aria-invalid')).toBe('true');
+        await submitDraftWithEnter();
+        expect(updateSpy).not.toHaveBeenCalled();
+        expect(root.querySelector('#candidate-list')?.textContent).toContain('Blue');
+
+        await setInputValue('#candidate-draft', 'Blue');
+        expect(input('#candidate-draft').getAttribute('aria-invalid')).toBeNull();
+        await submitDraftWithEnter();
+        expect(updateSpy).toHaveBeenCalledTimes(1);
+        expect(root.querySelectorAll('#candidate-list [data-entry-id]')).toHaveLength(3);
+    });
+
+    it('renames the selected stable ID with one saved-list update', async () => {
+        const root = fixture.nativeElement as HTMLElement;
+        const component = fixture.componentInstance;
+        // @ts-expect-error - inspect the protected saved-entry signal for write counts
+        const updateSpy = vi.spyOn(component.candidateEntries, 'update');
+
+        await clickButton('button[aria-label="Rename Green"]');
+        await setInputValue('#candidate-draft', 'Cyan');
+        await submitDraftWithEnter();
+
+        expect(root.querySelector('#candidate-list')?.textContent).toContain('Cyan');
+        expect(root.querySelector('#candidate-list')?.textContent).toContain('Emerald');
+        expect(root.querySelector('#candidate-list')?.textContent).not.toContain('Green');
+        expect(updateSpy).toHaveBeenCalledTimes(1);
+    });
+
+    it('does not save a rename when its stable target ID is no longer present', async () => {
+        const root = fixture.nativeElement as HTMLElement;
+        const component = fixture.componentInstance;
+        // @ts-expect-error - simulate a stale protected edit ID
+        component.editingCandidateId.set(999);
+        // @ts-expect-error - inspect the protected saved-entry signal for write counts
+        const updateSpy = vi.spyOn(component.candidateEntries, 'update');
+
+        await setInputValue('#candidate-draft', 'Violet');
+        await submitDraftWithEnter();
+
+        expect(root.querySelectorAll('#candidate-list [data-entry-id]')).toHaveLength(3);
+        expect(root.querySelector('#candidate-list')?.textContent).not.toContain('Violet');
+        expect(input('#candidate-draft').value).toBe('Violet');
+        expect(updateSpy).not.toHaveBeenCalled();
+    });
+
+    it('cancels without saving and resets the saved examples and editor', async () => {
+        const root = fixture.nativeElement as HTMLElement;
+        await setInputValue('#candidate-draft', 'Violet');
+        await submitDraftWithEnter();
+        expect(root.querySelectorAll('#candidate-list [data-entry-id]')).toHaveLength(4);
+
+        await clickButton('button[aria-label="Rename Blue"]');
+        await setInputValue('#candidate-draft', 'Temporary');
+        await clickButton('#cancel-candidate');
+        expect(root.querySelectorAll('#candidate-list [data-entry-id]')).toHaveLength(4);
+        expect(root.querySelector('#candidate-list')?.textContent).toContain('Blue');
+        expect(input('#candidate-draft').value).toBe('');
+
+        await clickButton('button[aria-label="Rename Green"]');
+        await setInputValue('#candidate-draft', 'Still temporary');
+        await clickButton('#reset-candidates');
+        expect(root.querySelectorAll('#candidate-list [data-entry-id]')).toHaveLength(3);
+        expect(root.querySelector('#candidate-list')?.textContent).toContain('Blue');
+        expect(root.querySelector('#candidate-list')?.textContent).not.toContain('Violet');
+        expect(input('#candidate-draft').value).toBe('');
+        expect(root.querySelector('#submit-candidate')?.textContent).toContain('Add entry');
     });
 });

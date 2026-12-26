@@ -61,4 +61,5 @@ title: "@devzwo/ngx-signal-schema"
 - [requiredIfOtherFilled](/ngx-signal-schema/api/validators/requiredifotherfilled/)
 - [requiredTrimmed](/ngx-signal-schema/api/validators/requiredtrimmed/)
 - [unique](/ngx-signal-schema/api/validators/unique/)
+- [uniqueCandidate](/ngx-signal-schema/api/validators/uniquecandidate/)
 - [year](/ngx-signal-schema/api/validators/year/)

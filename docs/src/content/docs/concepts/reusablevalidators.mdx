@@ -56,7 +56,14 @@ This improves:
 - reuse
 - maintainability
 
-## Choosing how `unique()` compares array rows
+## Choosing a uniqueness validator
+
+Use `unique()` to check rows already present in an array. Use `uniqueCandidate()`
+to check a separate add or rename draft against a reactive saved list before the
+application writes to it. See the [unique candidate recipe](/ngx-signal-schema/recipes/unique-candidate/)
+for the add, rename, and text-draft patterns.
+
+### Choosing how `unique()` compares array rows
 
 Use the comparison strategy that matches the shape of the data. `equalFn` and
 `keys` are alternatives; they cannot be supplied together.

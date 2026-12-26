@@ -78,25 +78,7 @@ export type RequiredAtLeastOneSelector<T extends object> =
  * Each selector receives the current `SchemaPathTree<T>` and must return the
  * path of a field that should participate in the "at least one required" check.
  *
- * @param options
- * Optional configuration for the validator.
- *
- * @param options.recursive
- * If `true`, the validator will traverse nested objects to find leaf fields.
- * If `false`, nested objects themselves are ignored.
- * Defaults to `true` when no selectors are provided, and `false` otherwise.
- *
- * @param options.message
- * The validation error message that is returned when none of the selected
- * fields is filled.
- *
- * @param options.attachTo
- * Optional selector that determines which field should receive the validation
- * error in the UI. If omitted, the error is attached to all participating fields.
- *
- * @param options.isFilled
- * Optional function that defines what should count as "filled".
- * By default, a value is considered filled when it is neither `null` nor `''`.
+ * @param options - Optional configuration for the validator.
  *
  * @example
  * **Selector-based usage:**
@@ -107,7 +89,7 @@ export type RequiredAtLeastOneSelector<T extends object> =
  *     p => p.email,
  *     p => p.phone,
  *   ],
- *   { message: 'Please provide either email or phone.' }
+ *   { error: { message: 'Please provide either email or phone.' } }
  * );
  * ```
  *
@@ -138,6 +120,15 @@ export type RequiredAtLeastOneSelector<T extends object> =
  * This helper models a real cross-field rule. That makes it preferable to
  * expressing the same behavior through multiple mirrored `required(..., { when })`
  * conditions, especially when more than two fields are involved.
+ *
+ * - `recursive` controls whether nested objects are traversed. It defaults to `true`
+ *   when no selectors are provided and `false` otherwise.
+ * - `error.message` customizes the error message, and `error.kind` customizes its kind.
+ * - `attachTo` selects the field that receives the error; by default, all participating
+ *   fields receive it.
+ * - `isFilled` defines what counts as filled; by default, values other than `null` and
+ *   the empty string count as filled.
+ * - `exclude` selects fields that are omitted from the check.
  *
  * @category Validators
  */

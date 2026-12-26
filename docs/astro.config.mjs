@@ -19,6 +19,7 @@ export default defineConfig({
                     tsconfig: '../projects/ngx-signal-schema/tsconfig.lib.json',
                     typeDoc: {
                         router: 'category',
+                        intentionallyNotExported: ['LogicOptions', 'ArrayItem'],
                     }
                 }),
             ],

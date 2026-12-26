@@ -9,7 +9,7 @@ title: "requiredAtLeastOne"
 
 > **requiredAtLeastOne**\<`T`\>(`path`, `selectors`, `options?`): `void`
 
-Defined in: projects/ngx-signal-schema/src/lib/validators/required-at-least-one.ts:144
+Defined in: projects/ngx-signal-schema/src/lib/validators/required-at-least-one.ts:135
 
 Adds a cross-field validation rule to the given schema path that requires
 at least one of multiple fields to be filled.
@@ -80,7 +80,7 @@ requiredAtLeastOne(
     p => p.email,
     p => p.phone,
   ],
-  { message: 'Please provide either email or phone.' }
+  { error: { message: 'Please provide either email or phone.' } }
 );
 ```
 
@@ -110,11 +110,20 @@ This helper models a real cross-field rule. That makes it preferable to
 expressing the same behavior through multiple mirrored `required(..., { when })`
 conditions, especially when more than two fields are involved.
 
+- `recursive` controls whether nested objects are traversed. It defaults to `true`
+  when no selectors are provided and `false` otherwise.
+- `error.message` customizes the error message, and `error.kind` customizes its kind.
+- `attachTo` selects the field that receives the error; by default, all participating
+  fields receive it.
+- `isFilled` defines what counts as filled; by default, values other than `null` and
+  the empty string count as filled.
+- `exclude` selects fields that are omitted from the check.
+
 ## Call Signature
 
 > **requiredAtLeastOne**\<`T`\>(`path`, `options?`): `void`
 
-Defined in: projects/ngx-signal-schema/src/lib/validators/required-at-least-one.ts:154
+Defined in: projects/ngx-signal-schema/src/lib/validators/required-at-least-one.ts:145
 
 Adds a cross-field validation rule to the given schema path that requires
 at least one of multiple fields to be filled.
@@ -177,7 +186,7 @@ requiredAtLeastOne(
     p => p.email,
     p => p.phone,
   ],
-  { message: 'Please provide either email or phone.' }
+  { error: { message: 'Please provide either email or phone.' } }
 );
 ```
 
@@ -206,3 +215,12 @@ requiredAtLeastOne(path, { exclude: [p => p.type] });
 This helper models a real cross-field rule. That makes it preferable to
 expressing the same behavior through multiple mirrored `required(..., { when })`
 conditions, especially when more than two fields are involved.
+
+- `recursive` controls whether nested objects are traversed. It defaults to `true`
+  when no selectors are provided and `false` otherwise.
+- `error.message` customizes the error message, and `error.kind` customizes its kind.
+- `attachTo` selects the field that receives the error; by default, all participating
+  fields receive it.
+- `isFilled` defines what counts as filled; by default, values other than `null` and
+  the empty string count as filled.
+- `exclude` selects fields that are omitted from the check.

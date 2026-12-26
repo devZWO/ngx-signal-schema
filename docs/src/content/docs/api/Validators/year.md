@@ -7,7 +7,7 @@ title: "year"
 
 > **year**\<`T`\>(`fieldPath`, `config?`): `void`
 
-Defined in: projects/ngx-signal-schema/src/lib/validators/year.ts:27
+Defined in: projects/ngx-signal-schema/src/lib/validators/year.ts:28
 
 Validates a year text field (exactly 4 digits, e.g., "2023").
 
@@ -40,9 +40,11 @@ Provides custom error options for validation errors.
 
 `void`
 
-## Important
+## Remarks
 
-**Unexpectedly the custom error kind will NOT override the default error kind for minLength and maxLength, only the error kind for the pattern.**
+A custom error kind overrides the default kind for all three checks. If only a
+custom message is provided, the default kinds remain `minLength`, `maxLength`,
+and `year`.
 
 ## Example
 

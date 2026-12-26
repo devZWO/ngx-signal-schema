@@ -50,8 +50,15 @@ describe('notOnlyBlank validator', () => {
       const fUndefined = createNotOnlyBlankForm(undefined, { allowEmpty: false });
       expect(fUndefined().errorSummary().map((e) => ({ kind: e.kind }))).toEqual([{ kind: 'notOnlyBlank' }]);
 
-      const fEmpty = createNotOnlyBlankForm('', { allowEmpty: false, error: { kind: 'customEmpty' } });
-      expect(fEmpty().errorSummary().map((e) => ({ kind: e.kind }))).toEqual([{ kind: 'customEmpty' }]);
+      const emptyOptions: NotOnlyBlankOptions = {
+        allowEmpty: false,
+        error: { kind: 'customEmpty', message: 'Empty values are not allowed.' },
+      };
+      const fEmpty = createNotOnlyBlankForm('', emptyOptions);
+      const emptyErrors = fEmpty().errorSummary();
+      expect(emptyErrors.map((e) => ({ kind: e.kind }))).toEqual([{ kind: 'customEmpty' }]);
+      expect(emptyErrors[0].message).toBe('Empty values are not allowed.');
+      expect((emptyErrors[0] as unknown as { options: NotOnlyBlankOptions }).options).toEqual(emptyOptions);
     });
 
     it('should be valid for valid text when allowEmpty is false', () => {

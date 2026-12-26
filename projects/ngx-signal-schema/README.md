@@ -264,6 +264,28 @@ unique(path.employees, {
 });
 ```
 
+For object rows with multiple aliases or identifiers, use the `keys` option to
+return all comparable values for one row. Rows sharing any selected key conflict;
+repetitions within one row are allowed. The selector owns normalization and
+filtering empty strings, and a single key is returned as an array such as
+`keys: employee => [employee.code]`.
+
+```typescript
+unique(path.contacts, {
+    keys: contact => contact.aliases
+        .split(',')
+        .map(alias => alias.trim().toLowerCase())
+        .filter(alias => alias.length > 0),
+    destination: 'both',
+    error: { message: 'Contact aliases must be unique across rows' }
+});
+```
+
+`keys` is mutually exclusive with `equalFn`. Omitting both preserves the existing
+default comparison, and `equalFn` continues to provide pairwise custom equality.
+The `keys` option has not been published yet; check that the installed version
+includes it before use.
+
 ---
 
 ## 📚 API
@@ -305,7 +327,7 @@ Specialized validators for Signal Forms.
 - `decimal(path, options)`: Validates that a value matches a decimal format. **Error keys:** `decimal.isNumber`, `decimal.intCount`, `decimal.fractCount`
 - `integer(path, options)`: Validates that a value is a whole number. **Error keys:** `integer.isInteger`, `integer.digitCount`
 - `mimeType(path, allowedTypes)`: Validation of file types. Supports wildcards (`image/*`) and reactive arrays. **Error key:** `mimeType`
-- `unique(path, options)`: Ensures all items in an array are unique. Supports custom equality logic and can attach errors to the container, the duplicate items, or both. **Error key:** `unique`
+- `unique(path, options)`: Ensures all items in an array are unique using the default comparison, custom `equalFn`, or shared `keys`; errors can target the container, duplicate items, or both. **Error key:** `unique`
 - `oneOfPattern(values, options)`: Helper that generates a `RegExp` matching any of the provided values. Useful with the built-in `pattern` validator.
 - `year(path)`: Specialized validator for years (`YYYY`) in text form. **Error key:** `year`
 

@@ -1,5 +1,5 @@
-import {ChangeDetectionStrategy, Component, signal} from '@angular/core';
-import {applyWhen, disabled, form, hidden, readonly, schema} from '@angular/forms/signals';
+import {Component, signal} from '@angular/core';
+import {applyWhen, disabled, form, FormField, hidden, readonly, schema} from '@angular/forms/signals';
 import {unique, ValidationDestination} from '@devzwo/ngx-signal-schema';
 import {ChipListField} from '../../shared/components/chip-list-field';
 import {MatCheckboxModule} from '@angular/material/checkbox';
@@ -10,11 +10,22 @@ export interface ArrayFormModel {
     mySuperHeroSkills: string[];
 }
 
+interface CatalogEntry {
+    id: number;
+    code: string;
+    aliases: string;
+}
+
+interface CatalogFormModel {
+    entries: CatalogEntry[];
+}
+
 
 @Component({
     selector: 'app-array-example',
     imports: [
         ChipListField,
+        FormField,
         MatCheckboxModule,
         MatRadioModule,
         MonoFont
@@ -84,17 +95,132 @@ export interface ArrayFormModel {
                 </div>
             </div>
 
+            <section class="flex flex-col gap-4 rounded-lg border p-4" aria-labelledby="catalog-heading">
+                <div>
+                    <h2 id="catalog-heading" class="text-xl font-semibold text-cyan-800">Catalog key comparison</h2>
+                    <p class="text-gray-700">
+                        Edit each row's code and comma-separated aliases, then choose which key set to compare.
+                        Switching modes keeps all edited values.
+                    </p>
+                </div>
+
+                <ul class="list-disc pl-6 text-sm text-gray-700">
+                    <li>Repeating an alias within one row is allowed, so the first row may contain “red, red”.</li>
+                    <li>Different rows conflict when they share any selected key.</li>
+                    <li>The middle row bridges “red” and “blue”; remove it or edit a key to resolve both overlaps.</li>
+                    <li>Alias mode trims, lowercases, and ignores empty comma-separated parts; code mode compares one code per row.</li>
+                </ul>
+
+                <fieldset class="flex flex-wrap gap-4">
+                    <legend class="font-medium">Compare keys</legend>
+                    <label class="flex items-center gap-2">
+                        <input
+                            type="radio"
+                            name="catalog-mode"
+                            value="aliases"
+                            [checked]="catalogKeyMode() === 'aliases'"
+                            (change)="catalogKeyMode.set('aliases')" />
+                        Aliases
+                    </label>
+                    <label class="flex items-center gap-2">
+                        <input
+                            type="radio"
+                            name="catalog-mode"
+                            value="code"
+                            [checked]="catalogKeyMode() === 'code'"
+                            (change)="catalogKeyMode.set('code')" />
+                        Code
+                    </label>
+                </fieldset>
+
+                @if (catalogForm.entries().errors().find(error => error.kind === 'catalog-key-conflict'); as error) {
+                    <p id="catalog-list-error" class="text-sm font-medium text-red-700" role="alert">
+                        {{ error.message }}
+                    </p>
+                }
+
+                <div class="flex flex-col gap-3">
+                    @for (entryField of catalogForm.entries; track $index) {
+                        @let rowId = entryField().value().id;
+                        <fieldset class="grid gap-3 rounded border border-gray-300 p-3 md:grid-cols-[1fr_2fr_auto]">
+                            <legend class="px-1 font-medium">Catalog row {{ $index + 1 }}</legend>
+                            <div class="flex flex-col gap-1">
+                                <label [for]="catalogCodeId(rowId)">Code</label>
+                                <input
+                                    [id]="catalogCodeId(rowId)"
+                                    [formField]="entryField.code"
+                                    [attr.aria-describedby]="entryField().errors().some(error => error.kind === 'catalog-key-conflict') ? catalogRowErrorId(rowId) : null"
+                                    class="rounded border border-gray-400 px-2 py-1" />
+                            </div>
+                            <div class="flex flex-col gap-1">
+                                <label [for]="catalogAliasesId(rowId)">Aliases (comma-separated)</label>
+                                <input
+                                    [id]="catalogAliasesId(rowId)"
+                                    [formField]="entryField.aliases"
+                                    [attr.aria-describedby]="entryField().errors().some(error => error.kind === 'catalog-key-conflict') ? catalogRowErrorId(rowId) : null"
+                                    class="rounded border border-gray-400 px-2 py-1" />
+                            </div>
+                            <button
+                                type="button"
+                                class="self-end rounded border border-gray-500 px-3 py-1"
+                                [attr.aria-label]="'Remove catalog row ' + ($index + 1)"
+                                (click)="removeCatalogEntry($index)">
+                                Remove row
+                            </button>
+                            @if (entryField().errors().find(error => error.kind === 'catalog-key-conflict'); as rowError) {
+                                <p [id]="catalogRowErrorId(rowId)" class="text-sm text-red-700 md:col-span-3" role="alert">
+                                    {{ rowError.message }}
+                                </p>
+                            }
+                        </fieldset>
+                    }
+                </div>
+
+                <div class="flex flex-wrap gap-2">
+                    <button id="reset-catalog" type="button" class="rounded bg-cyan-700 px-3 py-2 text-white" (click)="resetCatalog()">
+                        Reset catalog example
+                    </button>
+                </div>
+            </section>
+
             <app-chip-list-field [fieldTree]="form.mySuperHeroSkills" [suggestions]="suggestions" label="Super Hero Skills" inputPlaceholder="Drink 20 Coffee"/>
 
         </section>
     `,
-    changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ArrayExample {
 
     protected readonly isValidationEnabled = signal(true);
     protected readonly enableState = signal<'' | 'readonly' | 'hidden' | 'disabled'>('');
     protected readonly validationDestination = signal<ValidationDestination>('items');
+    protected readonly catalogKeyMode = signal<'aliases' | 'code'>('aliases');
+
+    private createCatalogEntries(): CatalogEntry[] {
+        return [
+            {id: 1, code: 'A-01', aliases: 'red, red'},
+            {id: 2, code: 'B-02', aliases: 'red, blue'},
+            {id: 3, code: 'C-03', aliases: 'blue'}
+        ];
+    }
+
+    private readonly catalogModel = signal<CatalogFormModel>({entries: this.createCatalogEntries()});
+
+    protected readonly catalogForm = form(this.catalogModel, (path) => {
+        applyWhen(path.entries, () => this.catalogKeyMode() === 'aliases', (entryPath) => {
+            unique(entryPath, {
+                keys: entry => this.aliasKeys(entry.aliases),
+                error: {kind: 'catalog-key-conflict', message: 'These aliases are shared with another row.'},
+                destination: 'both'
+            });
+        });
+        applyWhen(path.entries, () => this.catalogKeyMode() === 'code', (entryPath) => {
+            unique(entryPath, {
+                keys: entry => [entry.code],
+                error: {kind: 'catalog-key-conflict', message: 'This code is shared with another row.'},
+                destination: 'both'
+            });
+        });
+    });
 
     private readonly contactModel: ArrayFormModel = {
         mySuperHeroSkills: []
@@ -129,4 +255,31 @@ export class ArrayExample {
      * Initialization of the form with initial values and schema.
      */
     protected readonly form = form(signal<ArrayFormModel>(this.contactModel), this.appSchema);
+
+    protected catalogCodeId(id: number): string {
+        return `catalog-code-${id}`;
+    }
+
+    protected catalogAliasesId(id: number): string {
+        return `catalog-aliases-${id}`;
+    }
+
+    protected catalogRowErrorId(id: number): string {
+        return `catalog-row-error-${id}`;
+    }
+
+    private aliasKeys(aliases: string): string[] {
+        return aliases.split(',').map(alias => alias.trim().toLowerCase()).filter(alias => alias.length > 0);
+    }
+
+    protected removeCatalogEntry(index: number): void {
+        this.catalogModel.update(model => ({
+            entries: model.entries.filter((_, entryIndex) => entryIndex !== index)
+        }));
+    }
+
+    protected resetCatalog(): void {
+        this.catalogKeyMode.set('aliases');
+        this.catalogModel.set({entries: this.createCatalogEntries()});
+    }
 }

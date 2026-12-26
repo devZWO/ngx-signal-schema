@@ -53,6 +53,71 @@ const SuperHeroSchema = schema<SuperHeroForm>((path) => {
 });
 ```
 
+### Comparing Several Keys per Row
+
+When every row has multiple aliases, return all of them from `keys`. `unique()` keeps
+each row in the field tree: repeated aliases inside one row are harmless, while two
+different rows conflict as soon as they share one key. There is no need to flatten
+the aliases and lose their row ownership.
+
+The selector owns normalization and empty-key filtering. A single-key comparison
+returns a one-element array, for example `keys: contact => [contact.code]`.
+
+{/* recipe-check: unique-keys.ts */}
+```ts
+import {Component, signal} from '@angular/core';
+import {form, schema} from '@angular/forms/signals';
+import {unique} from '@devzwo/ngx-signal-schema';
+
+interface CatalogEntry {
+  code: string;
+  aliases: string;
+}
+
+interface Catalog {
+  entries: CatalogEntry[];
+}
+
+const AliasCatalogSchema = schema<Catalog>(path => {
+  unique(path.entries, {
+    keys: entry => entry.aliases
+      .split(',')
+      .map(alias => alias.trim().toLowerCase())
+      .filter(alias => alias.length > 0),
+    destination: 'both',
+    error: { message: 'Aliases must not be shared by different rows' }
+  });
+});
+
+const CodeCatalogSchema = schema<Catalog>(path => {
+  unique(path.entries, {
+    keys: entry => [entry.code],
+    destination: 'both',
+    error: { message: 'Codes must be unique' }
+  });
+});
+
+@Component({
+  selector: 'app-catalog-example',
+  template: ''
+})
+export class CatalogExampleComponent {
+  readonly model = signal<Catalog>({
+    entries: [
+      {code: 'A-01', aliases: 'red, red'},
+      {code: 'B-02', aliases: 'red, blue'},
+      {code: 'C-03', aliases: 'blue'}
+    ]
+  });
+  readonly catalog = form(this.model, AliasCatalogSchema);
+}
+```
+
+In this example, the first row's own `red` repetition is valid. The middle row
+shares `red` with the first and `blue` with the last, so all three rows receive an
+error; removing the middle row resolves both overlaps. The code schema compares
+one code per row instead.
+
 ### Custom Equality for Objects
 If you are working with an array of objects, you can provide a custom `equalFn` to determine what counts as a duplicate.
 
@@ -184,3 +249,5 @@ The form state is updated using standard Signal APIs, ensuring a single source o
 4. **Update**: Use the `.value` signal on the array's `FieldTree` to modify the list content.
 
 By combining `FieldTree` and Signal-based updates, `ngx-signal-schema` makes even complex dynamic lists easy to manage and validate.
+
+Try the [interactive array and catalog demo](https://devzwo.github.io/ngx-signal-schema/demo/#/array-example).

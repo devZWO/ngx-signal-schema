@@ -17,7 +17,11 @@ and `FormField` from `@angular/forms/signals`. Avoid internal or deep imports.
 - Use `requiredTrimmed` for mandatory text and `requiredDefined` for nullable
   selections where `false` or `0` is a valid choice.
 - Use `unique` for arrays. Its default string comparison trims whitespace and
-  ignores case. Choose `destination: 'items'`, `'container'` or `'both'`.
+  ignores case. Choose `destination: 'items'`, `'container'` or `'both'`. For
+  object rows with several comparable values, use `keys: item => [...]`; return
+  `[item.code]` for one key. `keys` and `equalFn` are alternatives, and the
+  selector owns normalization and empty-key filtering. The `keys` option has not
+  been published yet; check that the installed version includes it before use.
 - Keep nested form models stable. Use `OptionalBlock`, `mapToOptionalBlock` and
   `applyOptional` for optional objects instead of removing subtrees.
 - Use Angular signals with `set()` and `update()` for model changes. Create
@@ -67,6 +71,54 @@ export class ContactComponent {
   readonly contactForm = form(this.model, ContactSchema);
 }
 ```
+
+For rows that expose several aliases, project them without flattening the form
+array. Same-row repetitions are allowed; another row sharing a key is a conflict.
+Import `unique` only from the public package entry point.
+
+<!-- recipe-check: ai-unique-keys.ts -->
+```ts
+import {Component, signal} from '@angular/core';
+import {form, schema} from '@angular/forms/signals';
+import {unique} from '@devzwo/ngx-signal-schema';
+
+interface Product {
+  code: string;
+  aliases: string[];
+}
+
+interface Inventory {
+  products: Product[];
+}
+
+const InventorySchema = schema<Inventory>(path => {
+  unique(path.products, {
+    keys: product => product.aliases
+      .map(alias => alias.trim().toLowerCase())
+      .filter(alias => alias.length > 0),
+    destination: 'both'
+  });
+});
+
+@Component({
+  selector: 'app-inventory-example',
+  template: ''
+})
+export class InventoryExampleComponent {
+  readonly model = signal<Inventory>({
+    products: [
+      {code: 'P-01', aliases: ['red', 'red']},
+      {code: 'P-02', aliases: ['red', 'scarlet']}
+    ]
+  });
+  readonly inventory = form(this.model, InventorySchema);
+}
+```
+
+Before adopting this option, check the installed package: it is not present in the
+currently published version. Older releases can use `equalFn` for pairwise item
+comparison or compare a derived array only when losing row-to-field association
+is acceptable. Use `keys` only after upgrading to a release that includes it.
 
 ## Further examples
 

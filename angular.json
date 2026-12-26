@@ -28,7 +28,13 @@
         "test": {
           "builder": "@angular/build:unit-test",
           "options": {
-            "tsConfig": "projects/ngx-signal-schema/tsconfig.spec.json"
+            "tsConfig": "projects/ngx-signal-schema/tsconfig.spec.json",
+            "coverageThresholds": {
+              "statements": 100,
+              "branches": 100,
+              "functions": 100,
+              "lines": 100
+            }
           }
         },
         "lint": {
@@ -102,6 +108,9 @@
               },
               "serve": {
                   "builder": "@angular/build:dev-server",
+                  "options": {
+                      "port": 4220
+                  },
                   "configurations": {
                       "production": {
                           "buildTarget": "demo-form:build:production"

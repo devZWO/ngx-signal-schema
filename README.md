@@ -38,6 +38,9 @@ The demo uses hash routes so deep links and reloads work on GitHub Pages.
 The Pages workflow runs when a GitHub release is published or when manually
 triggered. GitHub Pages must use **GitHub Actions** as its deployment source.
 
+For multi-key array validation, see the [list recipe](https://devzwo.github.io/ngx-signal-schema/recipes/list-recipe/)
+and the [interactive catalog demo](https://devzwo.github.io/ngx-signal-schema/demo/#/array-example).
+
 ## Publishing
 
 Publish through a GitHub release. The publishing workflow calls the reusable

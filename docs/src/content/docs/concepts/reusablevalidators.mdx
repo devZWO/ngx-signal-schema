@@ -56,6 +56,22 @@ This improves:
 - reuse
 - maintainability
 
+## Choosing how `unique()` compares array rows
+
+Use the comparison strategy that matches the shape of the data. `equalFn` and
+`keys` are alternatives; they cannot be supplied together.
+
+| Strategy | Comparison | Use it when |
+| --- | --- | --- |
+| Default | Strings are trimmed and compared case-insensitively; other values use `===`. | The array values themselves define uniqueness. |
+| `equalFn` | A pairwise callback decides whether two complete items are equal. | A single object-level equality rule is needed. |
+| `keys` | Each row returns `readonly (string \| number)[]`; rows conflict when they share any key. | A row represents several values, such as aliases, without flattening the form data. |
+
+Repeated keys in one row do not make that row invalid. The selector decides
+normalization, case folding, trimming and whether empty strings participate. A
+single comparison key is returned as a one-element array, such as
+`keys: item => [item.code]`.
+
 ## Declarative validation
 
 Reusable validators also make schemas easier to read.

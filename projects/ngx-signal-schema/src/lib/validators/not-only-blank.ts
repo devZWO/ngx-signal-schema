@@ -72,7 +72,7 @@ export function notOnlyBlank(
         return {
           kind: options?.error?.kind ?? 'notOnlyBlank',
           message: options?.error?.message,
-          options: options ?? {},
+          options,
         } satisfies ValidationErrorWith<NotOnlyBlankOptions>;
       }
       return null;

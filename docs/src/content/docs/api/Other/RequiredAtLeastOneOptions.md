@@ -38,7 +38,7 @@ If omitted, the error is attached to all participating fields.
 
 ### exclude?
 
-> `optional` **exclude?**: (`p`) => `SchemaPath`\<`unknown`\>[]
+> `optional` **exclude?**: ((`p`) => `SchemaPath`\<`unknown`\>)[]
 
 Defined in: projects/ngx-signal-schema/src/lib/validators/required-at-least-one.ts:34
 

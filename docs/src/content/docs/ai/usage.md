@@ -20,15 +20,17 @@ and `FormField` from `@angular/forms/signals`. Avoid internal or deep imports.
   ignores case. Choose `destination: 'items'`, `'container'` or `'both'`. For
   object rows with several comparable values, use `keys: item => [...]`; return
   `[item.code]` for one key. `keys` and `equalFn` are alternatives, and the
-  selector owns normalization and empty-key filtering. The `keys` option has not
-  been published yet; check that the installed version includes it before use.
+  selector owns normalization and empty-key filtering. The `keys` option is
+  available starting with version 2.2.0; for older releases, use `equalFn` for
+  pairwise comparison or compare a derived array when row-field association is
+  not required.
 - Use `uniqueCandidate` for an unsaved add or rename draft that must be checked
   against a separate reactive list. Pass the list signal as `items`; for a rename,
   pass the edit ID signal as `excludeId` together with `identity`. The validator
   rechecks the draft when either signal changes and skips a saved row only if
   exactly one row matches the ID. It reports conflicts on the draft field without
-  writing to the list. Check that the installed package exports `uniqueCandidate`;
-  otherwise, use an application-owned `validate()` rule.
+  writing to the list. `uniqueCandidate` is available starting with version 2.2.0;
+  for older releases, use an application-owned `validate()` rule.
 - Keep nested form models stable. Use `OptionalBlock`, `mapToOptionalBlock` and
   `applyOptional` for optional objects instead of removing subtrees.
 - Use Angular signals with `set()` and `update()` for model changes. Create
@@ -122,10 +124,9 @@ export class InventoryExampleComponent {
 }
 ```
 
-Before adopting this option, check the installed package: it is not present in the
-currently published version. Older releases can use `equalFn` for pairwise item
-comparison or compare a derived array only when losing row-to-field association
-is acceptable. Use `keys` only after upgrading to a release that includes it.
+The `keys` option is available starting with version 2.2.0. Older releases can use
+`equalFn` for pairwise item comparison or compare a derived array only when losing
+row-to-field association is acceptable.
 
 ## Check an unsaved candidate before saving
 

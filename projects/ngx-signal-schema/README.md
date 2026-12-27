@@ -283,8 +283,8 @@ unique(path.contacts, {
 
 `keys` is mutually exclusive with `equalFn`. Omitting both preserves the existing
 default comparison, and `equalFn` continues to provide pairwise custom equality.
-The `keys` option has not been published yet; check that the installed version
-includes it before use.
+The `keys` option is available starting with version 2.2.0; for older releases,
+use `equalFn` for pairwise custom equality.
 
 ### Validating an unsaved candidate
 
@@ -309,8 +309,8 @@ uniqueCandidate(path.name, {
 ```
 
 The application still owns normalization policy, required-field validation, edit
-state, and the write after a valid submit. `uniqueCandidate()` is opt-in: check
-that the installed package release exports it. For older releases, implement an
+state, and the write after a valid submit. `uniqueCandidate()` is opt-in and
+available starting with version 2.2.0. For older releases, implement an
 application-owned `validate()` rule rather than importing an internal file.
 See the [unique candidate recipe](https://devzwo.github.io/ngx-signal-schema/recipes/unique-candidate/)
 for complete Add/Rename and text-draft examples.

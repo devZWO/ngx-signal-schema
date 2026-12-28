@@ -1,12 +1,26 @@
 # Reviewing validator contracts
 
-Working draft for contributors. The scope of selective OpenSpec adoption is agreed. The example below is a reconstruction for review.
+Working draft for contributors. The scope of selective OpenSpec adoption and the ADR criteria are agreed. The example below is a reconstruction for review.
 
 ## When to write an OpenSpec change
 
 Use a change when modifying a public API, an observable guarantee or a default. Include new capabilities, changes to how rules interact, shifts in responsibility and new automatic or asynchronous effects. A change to which field receives a validation error qualifies even if the TypeScript signatures stay the same.
 
 Pure refactoring, tests, editorial corrections and fixes that restore an already specified guarantee need no separate change. For a regression, identify the existing guarantee and add a test that fails on the broken behavior.
+
+## When to write an architecture decision record
+
+Write an ADR when an architectural choice meets at least one of these criteria.
+
+- It changes a fundamental boundary or assigns responsibility to a different owner.
+- It affects several otherwise independent features.
+- Reversing it would be costly or pose a substantial compatibility risk.
+- It resolves a significant trade-off that future contributors need to understand.
+- It changes a binding design boundary.
+
+Use the ADR to explain the choice, alternatives and consequences. Keep observable behavior in the specification and examples in tests. Individual API methods, small refactorings, precise tolerances and routine browser workarounds rarely need a record of their own.
+
+For example, changing a single validator’s documented default needs a specification change. Deciding once how all validators handle hidden or disabled subtrees would affect independent rules and warrant an ADR.
 
 ## Reconstructing existing guarantees
 

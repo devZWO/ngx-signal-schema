@@ -62,3 +62,7 @@ You are an expert in TypeScript, Angular, and scalable web application developme
 - Do NOT use `NoopAnimationsModule` for it is deprecated
 - Use typechecks instead of casting `any` or `as any`
 - Use create full mock data instead of partials with type `any`.
+
+## Documentation
+
+Follow the [documentation responsibilities](../CONTRIBUTING.md#documentation-responsibilities). Keep feature details and technical procedures off the public Maintainers page.

@@ -5,7 +5,7 @@ description: Determine the next SemVer version for @devzwo/ngx-signal-schema, re
 
 # Prepare a library release
 
-For version advice, inspect and report only. For preparation, edit and verify locally. Leave commits, pushes and tags to explicit requests. Publishing a GitHub release triggers npm and Pages. Require explicit authorization for that external action. Read [AGENTS.md](../../../AGENTS.md), [maintainer guidance](../../../docs/src/content/docs/maintainers.mdx) and the current [publish workflow](../../../.github/workflows/publish.yml).
+For version advice, inspect and report only. For preparation, edit and verify locally. Leave commits, pushes and tags to explicit requests. Publishing a GitHub release triggers npm and Pages. Require explicit authorization for that external action. Read [AGENTS.md](../../../AGENTS.md), [build and release checks](../../../CONTRIBUTING.md#build-and-release-checks) and the current [publish workflow](../../../.github/workflows/publish.yml).
 
 ## Determine the baseline
 
@@ -33,7 +33,7 @@ Check real consumer impact for packaged documentation and ambiguous fixes. For 0
 
 1. Set the version in the library manifest. Leave the private root version unchanged. Synchronize the workspace entry in `package-lock.json` with the pinned npm version. Check the root dependency range for `@devzwo/ngx-signal-schema` and adjust it only if necessary to resolve the local workspace. Verify with `npm ci`. Review the diff for unrelated dependency changes.
 2. Consolidate only shipped changes from `## Unreleased` and the diff into the root changelog under `## X.Y.Z`, following existing headings. Keep historical entries intact. Group changes by consumer impact. Include breaking changes, migration examples, deprecations, fixes and issue links where useful. Preserve unrelated pending work and avoid duplicate entries. Track prerelease changes through stable promotion.
-3. Reconcile the [feature checklist](../implement-github-feature/references/workflow-checklist.md) against the full release. Resolve pending minimum versions for included APIs in both READMEs, guides, AI instructions and index sources. Preserve prior introductions and older-version fallbacks. Clearly distinguish candidate availability from published support.
+3. Reconcile the [feature checklist](../implement-github-feature/references/workflow-checklist.md) against the full release. Follow the [documentation responsibilities](../../../CONTRIBUTING.md#documentation-responsibilities). Resolve pending minimum versions wherever the included APIs are documented in READMEs, guides, AI instructions and index sources. Keep release details off the Maintainers page. Preserve prior introductions and older-version fallbacks. Clearly distinguish candidate availability from published support.
 4. Run RC. Verify the built `dist/ngx-signal-schema/package.json` name and version, package files and offline links, generated Markdown, `llms.txt`, demo and migration path. Compare the intended tag with the exact built version. Recheck the diff after builds for unrelated generated changes. Report failures or unavailable checks as blockers to publication.
 5. Return the proposed version and tag, rationale, changed files, release notes, validation evidence and any blockers. Preparation ends here.
 

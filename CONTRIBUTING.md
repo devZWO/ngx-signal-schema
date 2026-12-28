@@ -21,7 +21,7 @@ By participating in this project, you agree to maintain a respectful and inclusi
 
 ### Prerequisites
 
-- Node.js (Latest LTS recommended)
+- Node.js 24
 - npm
 
 ### Setup
@@ -34,7 +34,7 @@ By participating in this project, you agree to maintain a respectful and inclusi
 
 2. Install dependencies:
    ```bash
-   npm install
+   npm ci
    ```
 
 ## Development Workflow
@@ -64,6 +64,63 @@ We use Prettier for code formatting. Please ensure your code follows the project
 ```bash
 npx prettier --write .
 ```
+
+## Documentation responsibilities
+
+Choose the destination by the reader's question. Review both READMEs for public changes. Update each only when its answer changes. Link to the detailed source instead of duplicating it.
+
+- **Who is responsible?** `docs/src/content/docs/maintainers.mdx` introduces the project, its maintainers, contact and contribution channels, issue reporting and license. Edit it only when these facts change. Keep feature descriptions, API examples, implementation decisions, setup commands, tests, release steps and version history off this page.
+- **What does this project offer?** The root `README.md` helps GitHub visitors assess the library, find the demo and docs, and start local development. Keep the overview selective. Avoid exhaustive API lists, detailed tutorials and release logs.
+- **How do I use the installed package?** `projects/ngx-signal-schema/README.md` covers installation, supported peers, public imports, common usage, defaults, limitations and links that work from npm. Exclude repository setup, internal APIs, CI instructions and unpublished APIs presented as available.
+- **What changed for consumers?** Root `CHANGELOG.md` records user-visible changes, compatibility impact and migration links. Add pending changes under `## Unreleased` and move them into the matching version at release. Exclude plans, implementation diaries, raw commit lists, test reports and tutorials.
+- **How does a feature work?** Explain behavior in concepts, show complete use cases in recipes and document the public contract in TSDoc. Keep upgrade steps in migration guidance. Regenerate TypeDoc pages from source.
+- **How should an AI client integrate it?** Put selection rules, version checks, fallbacks and checked public examples in `docs/src/content/docs/ai/usage.md`. Check the generated `llms.txt` against the source pages. Keep repository automation instructions in `AGENTS.md` and the skills.
+- **How do contributors work on the project?** Keep recurring setup, checks and contribution procedures in `CONTRIBUTING.md`. Use [Build and release checks](#build-and-release-checks) for validation and publishing procedures. Avoid per-feature development logs. Explain implementation constraints next to the code, capture regressions in tests and report execution results in the issue or pull request.
+
+When a ticket requests “maintainer guidance” or “developer documentation”, identify the information it needs. Route it by purpose using the rules above. The wording alone never requires a change to the Maintainers page.
+
+For example, show how to choose between `keys` and `equalFn` in the list recipe. Document the option types in TSDoc and test where validation errors appear. Leave the Maintainers page untouched.
+
+## Build and release checks
+
+Run these checks from the repository root after setup.
+
+- `npm run release:check`: lint, Vitest tests (including tooling tests), the complete
+  Pages build, documentation example compilation and npm package validation.
+- `npm run recipes:check`: extract marked TypeScript blocks from recipes and the
+  AI guide, then compile them against `dist/ngx-signal-schema` with strict Angular
+  template checking. This checks types and templates; runtime behavior is covered
+  by the library and demo tests.
+- `npm run package:check`: rebuild the library and docs, inspect `npm pack --dry-run`,
+  and validate packaged documentation links and the published Markdown index.
+- `npm run pages:build`: assemble the docs and hash-routed demo in `docs/dist`.
+
+### Checked documentation examples
+
+In Markdown, put `<!-- recipe-check: example.ts -->` directly before a TypeScript
+fence. In MDX, use a JSX comment instead:
+
+```text
+{/* recipe-check: example.ts */}
+```
+
+Every recipe and AI guide must have at least one marked block. Blocks with the same filename on a page
+are concatenated in document order, so step-by-step examples can share types and
+imports. Filenames must be unique across pages. Keep illustrative fragments
+unmarked and mark the runnable steps that assemble a complete example.
+
+The temporary sources and compiler configuration are recreated in
+`tmp/recipe-check/`. Edit the documentation source rather than these files.
+
+### GitHub Actions
+
+`main.yml` runs CI and exposes `workflow_call` inputs for release validation.
+`publish.yml` reuses it and publishes the validated artifact via npm trusted
+publishing and provenance: prereleases use `NPM_DIST_TAG=next`, stable releases
+use `NPM_DIST_TAG=latest`. Configure npm's trusted publisher for `publish.yml`.
+
+`static.yml` deploys docs and demo together on a published release or a manual
+workflow run. Set the repository's Pages source to GitHub Actions.
 
 ## Coding Standards
 

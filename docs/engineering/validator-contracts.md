@@ -8,6 +8,10 @@ Use a change when modifying a public API, an observable guarantee or a default. 
 
 Pure refactoring, tests, editorial corrections and fixes that restore an already specified guarantee need no separate change. For a regression, identify the existing guarantee and add a test that fails on the broken behavior.
 
+## Reviewing interactions
+
+Review interactions directly against the relevant guarantees and tests. A separate behavior matrix is unnecessary at present. Revisit that choice if interactions across rules become difficult to track.
+
 ## When to write an architecture decision record
 
 Write an ADR when an architectural choice meets at least one of these criteria.

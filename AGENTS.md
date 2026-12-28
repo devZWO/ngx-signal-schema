@@ -46,7 +46,19 @@ This document outlines the guidelines and best practices for AI agents working i
 - Read `docs/src/content/docs/ai/usage.md` for library integration rules.
 - Edit documentation in `docs/src/content/docs/`; TypeDoc generates the `api/` pages.
 - Mark complete TypeScript examples in recipe and AI pages for `npm run recipes:check`.
-  Use HTML comments in Markdown and JSX comments in MDX (see the maintainers guide).
+  Use HTML comments in Markdown and JSX comments in MDX (see [checked examples](CONTRIBUTING.md#checked-documentation-examples)).
 - `npm run package:check` validates offline documentation, npm contents and Markdown endpoints.
 - Run `npm run release:check` before completing changes to release or documentation tooling.
 - Reuse `.github/workflows/main.yml` for release validation; publish its checked artifact.
+
+## Development workflows
+
+Keep repository skills in `.agents/skills/`. Use the matching workflow even when the request omits its name.
+
+- [Author a development ticket](.agents/skills/author-development-ticket/SKILL.md) for issue drafts, creation and revisions.
+- [Implement a GitHub feature](.agents/skills/implement-github-feature/SKILL.md) for public features, improvements and fixes, with or without an issue number.
+- [Prepare a release](.agents/skills/prepare-release/SKILL.md) for version advice, release preparation and authorized publishing.
+
+For every new or improved public feature, include the interactive demo, tests, consumer documentation, AI integration guidance, Markdown index and Unreleased notes in the same change. Apply the [feature checklist](.agents/skills/implement-github-feature/references/workflow-checklist.md) even when the ticket is silent.
+
+Follow the [documentation responsibilities](CONTRIBUTING.md#documentation-responsibilities) when drafting tickets, implementing changes or preparing releases. `docs/src/content/docs/maintainers.mdx` describes who maintains the project and how to get involved. Do not put feature details, maintenance instructions or release notes there. Review both READMEs and change only those whose audience needs an update.

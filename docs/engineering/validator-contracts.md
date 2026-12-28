@@ -1,6 +1,6 @@
 # Reviewing validator contracts
 
-Working draft for contributors. The scope of selective OpenSpec adoption and the ADR criteria are agreed. The example below is a reconstruction for review.
+Working draft for contributors. The scope of selective OpenSpec adoption and the ADR review rules are agreed. The example below is a reconstruction for review.
 
 ## When to write an OpenSpec change
 
@@ -21,6 +21,14 @@ Write an ADR when an architectural choice meets at least one of these criteria.
 Use the ADR to explain the choice, alternatives and consequences. Keep observable behavior in the specification and examples in tests. Individual API methods, small refactorings, precise tolerances and routine browser workarounds rarely need a record of their own.
 
 For example, changing a single validator’s documented default needs a specification change. Deciding once how all validators handle hidden or disabled subtrees would affect independent rules and warrant an ADR.
+
+## ADR review and acceptance
+
+Agents may draft a new decision as `Proposed` or reconstruct an existing decision as `Reconstructed`. Both await review. While reconstructing a decision, cite the available evidence and distinguish later analysis from documented discussions. Do not infer past intent from code or a closed issue alone.
+
+Only the project owner can explicitly accept an individual ADR. On confirmation, replace the draft status with `Accepted` and set `Date` to the confirmation date. Keep the decision, trade-offs and relevant sources. Remove temporary review labels and any unsupported claims about which alternatives were considered at the time. The commit history preserves the draft.
+
+Use `Rejected` for a declined decision worth retaining, `Deprecated` for a retired decision and `Superseded` when a new accepted record replaces it.
 
 ## Reconstructing existing guarantees
 

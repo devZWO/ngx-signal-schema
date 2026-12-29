@@ -65,6 +65,10 @@ We use Prettier for code formatting. Please ensure your code follows the project
 npx prettier --write .
 ```
 
+## Behavior and architecture
+
+Start with the [behavior contracts](openspec/README.md) and [validator review and ADR guidance](docs/engineering/validator-contracts.md). OpenSpec describes observable behavior, while an ADR explains a durable architectural choice. Use the [selection rules](openspec/README.md#when-a-change-is-required) to decide whether a separate change is needed. Include the affected IDs and evidence in the PR. Keep unresolved proposals out of consumer usage instructions.
+
 ## Documentation responsibilities
 
 Choose the destination by the reader's question. Review both READMEs for public changes. Update each only when its answer changes. Link to the detailed source instead of duplicating it.

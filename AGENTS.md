@@ -53,6 +53,8 @@ This document outlines the guidelines and best practices for AI agents working i
 
 ## Development workflows
 
+Before drafting, implementing or releasing behavior, consult the [OpenSpec index](openspec/README.md) and [validator review and ADR guidance](docs/engineering/validator-contracts.md). Keep proposed changes separate from accepted guarantees. Surface conflicting requirements and preserve existing regression expectations until a decision is recorded.
+
 Keep repository skills in `.agents/skills/`. Use the matching workflow even when the request omits its name.
 
 - [Author a development ticket](.agents/skills/author-development-ticket/SKILL.md) for issue drafts, creation and revisions.

@@ -2,6 +2,11 @@
 
 Apply the [documentation responsibilities](../../../../CONTRIBUTING.md#documentation-responsibilities) during ticket drafting, implementation and release review. For a new or improved public feature, deliver the following together even if the request mentions only code. For fixes and internal changes, document the actual impact and skip unrelated edits. An accurate existing page may stay unchanged when you can identify the passage that already covers the behavior.
 
+## Check the behavior contract
+
+- [ ] Link the [applicable requirements](../../../../openspec/README.md) and the approved scope. Explain any missing coverage or exemption. Use the [review guide](../../../../docs/engineering/validator-contracts.md) to check type compatibility, empty and inactive cases, reactivity, error ownership and ADR impact.
+- [ ] For changed specifications, run `openspec validate --all --strict --no-interactive` and report the result separately from application checks. Preserve scope decisions and remaining gaps.
+
 ## Make the feature observable
 
 - [ ] Extend the closest example in `projects/demo-form/src/app/examples/` and check `app.routes.ts` and navigation. Show the input values, validation state and which field owns each error. Give users a starting state, instructions, visible expected outcome and a reset or retry. Show the default and changed behavior plus a meaningful failure or boundary case. Use the same public imports a consumer would use.

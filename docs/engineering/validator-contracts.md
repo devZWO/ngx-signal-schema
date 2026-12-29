@@ -4,9 +4,7 @@ Working draft for contributors. The scope of selective OpenSpec adoption and the
 
 ## When to write an OpenSpec change
 
-Use a change when modifying a public API, an observable guarantee or a default. Include new capabilities, changes to how rules interact, shifts in responsibility and new automatic or asynchronous effects. A change to which field receives a validation error qualifies even if the TypeScript signatures stay the same.
-
-Pure refactoring, tests, editorial corrections and fixes that restore an already specified guarantee need no separate change. For a regression, identify the existing guarantee and add a test that fails on the broken behavior.
+Apply the [shared selection rules](../../openspec/README.md#when-a-change-is-required). Even a change to which field receives a validation error can require a change when all signatures remain compatible.
 
 ## Reviewing interactions
 
@@ -38,7 +36,7 @@ Use `Rejected` for a declined decision worth retaining, `Deprecated` for a retir
 
 Start with cases where a small change could silently alter validation. Compare the original issue with public TSDoc, implementation and tests at a known revision. Describe the smallest input that distinguishes alternatives. Record conflicting evidence or missing coverage for review before adopting a guarantee. A historical suggestion or an implementation detail alone is insufficient.
 
-### Candidate for review — default traversal in `requiredAtLeastOne`
+### Default traversal in `requiredAtLeastOne`
 
 [Issue #38](https://github.com/devZWO/ngx-signal-schema/issues/38) requested selection of object nodes and optional recursion. The [public overloads and implementation](../../projects/ngx-signal-schema/src/lib/validators/required-at-least-one.ts) distinguish the two call forms when the caller omits `recursive`.
 
@@ -52,4 +50,9 @@ Consider a form with empty `email` and `contact.phone` fields. Its only populate
 
 A useful control is to clear the city and fill only `contact.phone`. All three calls should then pass. This catches an implementation that skips selected objects entirely when recursion is off.
 
-**Evidence at [8ba674e](https://github.com/devZWO/ngx-signal-schema/commit/8ba674e6dbfccf95b8582a19732bd5a329b4df09).** The [validator tests](../../projects/ngx-signal-schema/src/lib/validators/required-at-least-one.spec.ts) exercise explicit recursion and inactive subtrees. The proposed comparison isolates the omitted option in both overloads. Verify these cases together before promoting this example to a specification.
+**Evidence at [8ba674e](https://github.com/devZWO/ngx-signal-schema/commit/8ba674e6dbfccf95b8582a19732bd5a329b4df09).** The [validator tests](../../projects/ngx-signal-schema/src/lib/validators/required-at-least-one.spec.ts) exercise explicit recursion and inactive subtrees. The proposed comparison isolates the omitted option in both overloads. See [VAL-02](../../openspec/specs/field-presence/spec.md#requirement-val-02-traversal-defaults) for the reconstructed behavior.
+
+## Open evidence questions
+
+- **VAL-02.** The root and selector defaults are documented and implemented. Check the same nested model with the option omitted in both overloads and with explicit overrides. Existing tests with explicit options alone cannot detect an inverted default. Treat the comparison above as a proposed regression case.
+- **Blank text error metadata.** The [2.2.0 notes](../../CHANGELOG.md) say omitted options remain undefined. In the [validator](../../projects/ngx-signal-schema/src/lib/validators/not-only-blank.ts), the nonempty invalid-text path supplies an empty object when options are absent. The [existing assertions](../../projects/ngx-signal-schema/src/lib/validators/not-only-blank.spec.ts) cover supplied options. Confirm the intended public payload and check the published package before deciding on a correction. VAL-01 covers presence only.

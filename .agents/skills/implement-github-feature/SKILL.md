@@ -12,6 +12,7 @@ Read [AGENTS.md](../../../AGENTS.md), [CONTRIBUTING.md](../../../CONTRIBUTING.md
 1. Confirm the repository and current changes. Resolve issue numbers against `devZWO/ngx-signal-schema`. Read the full issue, relevant comments and dependencies via GitHub or authenticated `gh`. For a direct request, use the supplied requirements. If evidence is missing, identify what remains uncertain.
 2. Compare acceptance criteria with `projects/ngx-signal-schema/src/public-api.ts`, affected implementation, tests, published behavior and examples. Separate approved decisions from suggested implementation details. Surface material contradictions before changing the contract.
 3. Map each criterion to a regression test, a demo observation and the docs a consumer would use. Identify compatibility risks, unintended side effects and any migration. Keep unrelated work out of scope.
+4. Apply the [OpenSpec selection rules](../../../openspec/README.md#when-a-change-is-required). Reconcile the ticket with the actual requirements and active change. For work requiring a change, prepare or update the proposal and deltas before altering behavior. Identify affected overloads, selected paths, activation rules and error destinations. Show the default and any explicit override. Keep disputed scope pending a PO decision. Report the affected IDs, changed artifacts and actual validation results.
 
 ## Implement and demonstrate
 

@@ -12,7 +12,7 @@ export interface RequiredAtLeastOneOptions<T extends object> {
 
     /**
      * Optional function to define what should count as "filled".
-     * By default, a value is considered filled if it is neither `null` nor an empty string (`''`).
+     * By default, `undefined`, `null` and the empty string (`''`) count as empty.
      */
     isFilled?: (value: unknown) => boolean;
 
@@ -126,8 +126,8 @@ export type RequiredAtLeastOneSelector<T extends object> =
  * - `error.message` customizes the error message, and `error.kind` customizes its kind.
  * - `attachTo` selects the field that receives the error; by default, all participating
  *   fields receive it.
- * - `isFilled` defines what counts as filled; by default, values other than `null` and
- *   the empty string count as filled.
+ * - `isFilled` overrides the default presence check. By default, `undefined`, `null`
+ *   and the empty string (`''`) count as empty.
  * - `exclude` selects fields that are omitted from the check.
  *
  * @category Validators
@@ -165,8 +165,6 @@ export function requiredAtLeastOne<T extends object>(
 
     const options = hasSelectors ? maybeOptions : (selectorsOrOptions as RequiredAtLeastOneOptions<T> & ErrorOption);
 
-    // Use custom "isFilled" logic if provided, otherwise fall back to a simple default
-    // (non-null and non-empty string counts as filled)
     const isFilled = options?.isFilled ?? ((value: unknown) => value != null && value !== '');
 
 

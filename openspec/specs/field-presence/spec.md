@@ -44,7 +44,12 @@ Individual validators SHALL use their own documented presence rules.
 
 ### Requirement: VAL-03 Eligible fields and error ownership
 
-`requiredAtLeastOne` SHALL skip excluded paths and inactive leaves in the traversed subtree. The default presence check SHALL treat `null` and the empty string as unfilled. An explicit `isFilled` SHALL define the alternative check.
+`requiredAtLeastOne` SHALL skip excluded paths and inactive leaves in the traversed subtree. The default presence check SHALL treat `undefined`, `null` and the empty string (`''`) as unfilled. An explicit `isFilled` SHALL define the alternative check.
+
+#### Scenario: Undefined value in an active field
+
+- **WHEN** an active participating field has the value `undefined`, all other participating fields are empty and the default presence check applies
+- **THEN** the group fails the at-least-one check
 
 #### Scenario: Inactive group
 
@@ -63,7 +68,5 @@ Individual validators SHALL use their own documented presence rules.
 - **THEN** only that target receives the group error
 
 ## Evidence
-
-The current implementation also treats `undefined` as unfilled. Whether that behavior is part of the public default remains open under VAL-03 in the review notes below.
 
 Compare [requiredDefined](../../../projects/ngx-signal-schema/src/lib/validators/required-defined.spec.ts), [requiredTrimmed](../../../projects/ngx-signal-schema/src/lib/validators/required-trimmed.spec.ts) and [notOnlyBlank](../../../projects/ngx-signal-schema/src/lib/validators/not-only-blank.spec.ts). For traversal see [the overloads and defaults](../../../projects/ngx-signal-schema/src/lib/validators/required-at-least-one.ts) and [existing cases](../../../projects/ngx-signal-schema/src/lib/validators/required-at-least-one.spec.ts). The [review notes](../../../docs/engineering/validator-contracts.md#open-evidence-questions) separate inferred coverage and conflicting evidence from verified behavior.

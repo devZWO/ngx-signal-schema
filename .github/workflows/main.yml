@@ -36,6 +36,8 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run lint
+      - run: npm run contracts:check
+      - run: npm run contracts:test
 
   test:
     runs-on: ubuntu-latest

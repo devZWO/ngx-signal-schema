@@ -1,6 +1,6 @@
 # Reviewing validator contracts
 
-Working draft for contributors. The scope of selective OpenSpec adoption and the ADR review rules are agreed. The example below is a reconstruction for review.
+Use this guide to review schema and validator changes. The example below shows how to reconstruct a default and identify gaps in the evidence.
 
 ## When to write an OpenSpec change
 
@@ -55,4 +55,5 @@ A useful control is to clear the city and fill only `contact.phone`. All three c
 ## Open evidence questions
 
 - **VAL-02.** The root and selector defaults are documented and implemented. Check the same nested model with the option omitted in both overloads and with explicit overrides. Existing tests with explicit options alone cannot detect an inverted default. Treat the comparison above as a proposed regression case.
+- **VAL-03.** The [default presence check](../../projects/ngx-signal-schema/src/lib/validators/required-at-least-one.ts) uses `value != null && value !== ''`. This also treats `undefined` as unfilled. The public TSDoc lists only `null` and the empty string. Confirm how the default should handle an active leaf with an undefined value before adding a guarantee. A caller-supplied `isFilled` still defines its own policy.
 - **Blank text error metadata.** The [2.2.0 notes](../../CHANGELOG.md) say omitted options remain undefined. In the [validator](../../projects/ngx-signal-schema/src/lib/validators/not-only-blank.ts), the nonempty invalid-text path supplies an empty object when options are absent. The [existing assertions](../../projects/ngx-signal-schema/src/lib/validators/not-only-blank.spec.ts) cover supplied options. Confirm the intended public payload and check the published package before deciding on a correction. VAL-01 covers presence only.
